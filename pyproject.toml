@@ -6,13 +6,14 @@ dependencies = ["pydantic>=2.14.1,<3"]
 
 [project.optional-dependencies]
 backend = ["fastapi>=0.143.2,<1", "uvicorn>=0.54,<1"]
-test = ["pytest>=8.3.3,<10"]
+test = ["pytest>=8.3.3,<10", "httpx>=0.28,<1"]
 
 [tool.setuptools.packages.find]
-include = ["shared*"]
+include = ["shared*", "backend*"]
 
 [tool.setuptools.package-data]
-shared = ["campus-schema.json", "fixtures/*.json"]
+shared = ["campus-schema.json", "api-contract.json", "fixtures/*.json"]
+backend = ["schema.sql"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

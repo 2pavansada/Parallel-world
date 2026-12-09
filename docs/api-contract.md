@@ -121,6 +121,7 @@ HTTP status codes:
 - 409: State conflict
 - 422: Input validation failure
 - 500: Internal server error
+- 503: Intelligence engine unavailable or optimization worker at capacity
 
 FastAPI validation errors shall be converted into the common error format.
 

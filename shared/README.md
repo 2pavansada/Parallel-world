@@ -12,4 +12,4 @@ python -B -m shared.export_schemas --check
 python -B -m pytest -q -p no:cacheprovider
 ```
 
-When real FastAPI routes are present, pass the application to `shared.export_schemas.write_openapi(app)` to produce `api-contract.json`. Generate frontend types from that artifact.
+Run `python -B -m backend.export_openapi` to produce `api-contract.json` from the registered FastAPI routes. Use `--check` to verify that the artifact matches the app. Generate frontend types from that artifact.

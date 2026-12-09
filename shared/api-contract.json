@@ -1,0 +1,3405 @@
+{
+  "components": {
+    "schemas": {
+      "AcademicSession": {
+        "additionalProperties": false,
+        "properties": {
+          "campus_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "cohort_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Cohort Id",
+            "type": "string"
+          },
+          "duration_periods": {
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Duration Periods",
+            "type": "integer"
+          },
+          "enrollment": {
+            "exclusiveMinimum": 0.0,
+            "title": "Enrollment",
+            "type": "integer"
+          },
+          "faculty_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Faculty Id",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "required_room_type": {
+            "$ref": "#/components/schemas/RoomType"
+          },
+          "subject_code": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Subject Code",
+            "type": "string"
+          },
+          "subject_name": {
+            "minLength": 1,
+            "title": "Subject Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "campus_id",
+          "cohort_id",
+          "faculty_id",
+          "subject_code",
+          "subject_name",
+          "required_room_type",
+          "enrollment",
+          "duration_periods"
+        ],
+        "title": "AcademicSession",
+        "type": "object"
+      },
+      "Building": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Code",
+            "type": "string"
+          },
+          "department_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Department Id",
+            "type": "string"
+          },
+          "depth": {
+            "exclusiveMinimum": 0.0,
+            "title": "Depth",
+            "type": "number"
+          },
+          "floor_height": {
+            "exclusiveMinimum": 0.0,
+            "title": "Floor Height",
+            "type": "number"
+          },
+          "floors": {
+            "exclusiveMinimum": 0.0,
+            "title": "Floors",
+            "type": "integer"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Point2D"
+          },
+          "width": {
+            "exclusiveMinimum": 0.0,
+            "title": "Width",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "department_id",
+          "origin",
+          "width",
+          "depth",
+          "floors",
+          "floor_height"
+        ],
+        "title": "Building",
+        "type": "object"
+      },
+      "BuildingClosure": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "minItems": 1,
+            "title": "Days",
+            "type": "array"
+          },
+          "floor_number": {
+            "title": "Floor Number",
+            "type": "null"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "new_capacity": {
+            "title": "New Capacity",
+            "type": "null"
+          },
+          "periods": {
+            "items": {
+              "maximum": 6.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Periods",
+            "type": "array"
+          },
+          "target_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "building_closure",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target_id",
+          "days",
+          "periods",
+          "type"
+        ],
+        "title": "BuildingClosure",
+        "type": "object"
+      },
+      "CampusLayoutResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "buildings": {
+            "items": {
+              "$ref": "#/components/schemas/Building"
+            },
+            "title": "Buildings",
+            "type": "array"
+          },
+          "campus_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "coordinate_system": {
+            "$ref": "#/components/schemas/CoordinateSystem"
+          },
+          "floors": {
+            "items": {
+              "$ref": "#/components/schemas/FloorLayout"
+            },
+            "title": "Floors",
+            "type": "array"
+          },
+          "navigation_graph": {
+            "$ref": "#/components/schemas/NavigationGraph"
+          },
+          "rooms": {
+            "items": {
+              "$ref": "#/components/schemas/Room"
+            },
+            "title": "Rooms",
+            "type": "array"
+          }
+        },
+        "required": [
+          "campus_id",
+          "coordinate_system",
+          "buildings",
+          "floors",
+          "rooms",
+          "navigation_graph"
+        ],
+        "title": "CampusLayoutResponse",
+        "type": "object"
+      },
+      "CampusSummaryResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "building_count": {
+            "minimum": 0.0,
+            "title": "Building Count",
+            "type": "integer"
+          },
+          "campus_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "cohort_count": {
+            "minimum": 0.0,
+            "title": "Cohort Count",
+            "type": "integer"
+          },
+          "department_count": {
+            "minimum": 0.0,
+            "title": "Department Count",
+            "type": "integer"
+          },
+          "faculty_count": {
+            "minimum": 0.0,
+            "title": "Faculty Count",
+            "type": "integer"
+          },
+          "floor_count": {
+            "minimum": 0.0,
+            "title": "Floor Count",
+            "type": "integer"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "room_count": {
+            "minimum": 0.0,
+            "title": "Room Count",
+            "type": "integer"
+          },
+          "session_count": {
+            "minimum": 0.0,
+            "title": "Session Count",
+            "type": "integer"
+          },
+          "student_count": {
+            "minimum": 0.0,
+            "title": "Student Count",
+            "type": "integer"
+          },
+          "synthetic_data": {
+            "const": true,
+            "title": "Synthetic Data",
+            "type": "boolean"
+          },
+          "weekly_slots": {
+            "minimum": 0.0,
+            "title": "Weekly Slots",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campus_id",
+          "name",
+          "building_count",
+          "floor_count",
+          "room_count",
+          "student_count",
+          "department_count",
+          "cohort_count",
+          "faculty_count",
+          "weekly_slots",
+          "session_count",
+          "synthetic_data"
+        ],
+        "title": "CampusSummaryResponse",
+        "type": "object"
+      },
+      "CapacityReduction": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "minItems": 1,
+            "title": "Days",
+            "type": "array"
+          },
+          "floor_number": {
+            "title": "Floor Number",
+            "type": "null"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "new_capacity": {
+            "minimum": 0.0,
+            "title": "New Capacity",
+            "type": "integer"
+          },
+          "periods": {
+            "items": {
+              "maximum": 6.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Periods",
+            "type": "array"
+          },
+          "target_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "capacity_reduction",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target_id",
+          "days",
+          "periods",
+          "new_capacity",
+          "type"
+        ],
+        "title": "CapacityReduction",
+        "type": "object"
+      },
+      "ConfirmScenarioRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "campus_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "building_closure": "#/components/schemas/BuildingClosure",
+                  "capacity_reduction": "#/components/schemas/CapacityReduction",
+                  "faculty_absence": "#/components/schemas/FacultyAbsence",
+                  "floor_closure": "#/components/schemas/FloorClosure",
+                  "room_closure": "#/components/schemas/RoomClosure"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/RoomClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/FloorClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/BuildingClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/FacultyAbsence"
+                },
+                {
+                  "$ref": "#/components/schemas/CapacityReduction"
+                }
+              ]
+            },
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "original_statement": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Statement"
+          }
+        },
+        "required": [
+          "campus_id",
+          "name",
+          "events"
+        ],
+        "title": "ConfirmScenarioRequest",
+        "type": "object"
+      },
+      "ConfirmScenarioResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "confirmed",
+            "default": "confirmed",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scenario_id"
+        ],
+        "title": "ConfirmScenarioResponse",
+        "type": "object"
+      },
+      "Conflict": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/ConflictCategory"
+          },
+          "entity_ids": {
+            "default": [],
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            "title": "Entity Ids",
+            "type": "array"
+          },
+          "event_ids": {
+            "default": [],
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            "title": "Event Ids",
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "session_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Session Ids",
+            "type": "array"
+          },
+          "severity": {
+            "$ref": "#/components/schemas/ConflictSeverity"
+          },
+          "slot_ids": {
+            "default": [],
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            "title": "Slot Ids",
+            "type": "array"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ConflictType"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "category",
+          "severity",
+          "session_ids",
+          "message"
+        ],
+        "title": "Conflict",
+        "type": "object"
+      },
+      "ConflictCategory": {
+        "enum": [
+          "disruption_impact",
+          "hard_violation",
+          "unscheduled"
+        ],
+        "title": "ConflictCategory",
+        "type": "string"
+      },
+      "ConflictSeverity": {
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "ConflictSeverity",
+        "type": "string"
+      },
+      "ConflictType": {
+        "enum": [
+          "room_double_booking",
+          "faculty_double_booking",
+          "cohort_double_booking",
+          "resource_unavailable",
+          "capacity_violation",
+          "room_type_mismatch",
+          "faculty_unqualified",
+          "faculty_daily_load",
+          "invalid_duration",
+          "invalid_occupancy",
+          "invalid_reference",
+          "missing_assignment",
+          "duplicate_assignment",
+          "unscheduled"
+        ],
+        "title": "ConflictType",
+        "type": "string"
+      },
+      "CoordinateSystem": {
+        "additionalProperties": false,
+        "properties": {
+          "elevation_axis": {
+            "const": "z",
+            "default": "z",
+            "title": "Elevation Axis",
+            "type": "string"
+          },
+          "graph_coordinates": {
+            "const": "campus_global",
+            "default": "campus_global",
+            "title": "Graph Coordinates",
+            "type": "string"
+          },
+          "horizontal_axes": {
+            "const": "xy",
+            "default": "xy",
+            "title": "Horizontal Axes",
+            "type": "string"
+          },
+          "room_coordinates": {
+            "const": "building_local",
+            "default": "building_local",
+            "title": "Room Coordinates",
+            "type": "string"
+          },
+          "units": {
+            "const": "meters",
+            "default": "meters",
+            "title": "Units",
+            "type": "string"
+          }
+        },
+        "title": "CoordinateSystem",
+        "type": "object"
+      },
+      "ErrorDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Code",
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "title": "Details",
+            "type": "object"
+          },
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorDetail",
+        "type": "object"
+      },
+      "ErrorResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "title": "ErrorResponse",
+        "type": "object"
+      },
+      "FacultyAbsence": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "minItems": 1,
+            "title": "Days",
+            "type": "array"
+          },
+          "floor_number": {
+            "title": "Floor Number",
+            "type": "null"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "new_capacity": {
+            "title": "New Capacity",
+            "type": "null"
+          },
+          "periods": {
+            "items": {
+              "maximum": 6.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Periods",
+            "type": "array"
+          },
+          "target_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "faculty_absence",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target_id",
+          "days",
+          "periods",
+          "type"
+        ],
+        "title": "FacultyAbsence",
+        "type": "object"
+      },
+      "FloorClosure": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "minItems": 1,
+            "title": "Days",
+            "type": "array"
+          },
+          "floor_number": {
+            "exclusiveMinimum": 0.0,
+            "title": "Floor Number",
+            "type": "integer"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "new_capacity": {
+            "title": "New Capacity",
+            "type": "null"
+          },
+          "periods": {
+            "items": {
+              "maximum": 6.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Periods",
+            "type": "array"
+          },
+          "target_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "floor_closure",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target_id",
+          "days",
+          "periods",
+          "floor_number",
+          "type"
+        ],
+        "title": "FloorClosure",
+        "type": "object"
+      },
+      "FloorLayout": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Building Id",
+            "type": "string"
+          },
+          "corridor": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "floor_number": {
+            "exclusiveMinimum": 0.0,
+            "title": "Floor Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "building_id",
+          "floor_number",
+          "corridor"
+        ],
+        "title": "FloorLayout",
+        "type": "object"
+      },
+      "GenerateCampusRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "default": "Parallel World Campus",
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "seed": {
+            "default": 2026,
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "title": "GenerateCampusRequest",
+        "type": "object"
+      },
+      "GenerateCampusResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "baseline_verified": {
+            "const": true,
+            "title": "Baseline Verified",
+            "type": "boolean"
+          },
+          "campus_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "current_world_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Current World Id",
+            "type": "string"
+          },
+          "seed": {
+            "minimum": 0.0,
+            "title": "Seed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "campus_id",
+          "current_world_id",
+          "seed",
+          "baseline_verified"
+        ],
+        "title": "GenerateCampusResponse",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "service": {
+            "const": "parallel-world",
+            "default": "parallel-world",
+            "title": "Service",
+            "type": "string"
+          },
+          "status": {
+            "const": "ok",
+            "default": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "minLength": 1,
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "JobStatus": {
+        "enum": [
+          "queued",
+          "running",
+          "completed",
+          "failed"
+        ],
+        "title": "JobStatus",
+        "type": "string"
+      },
+      "JobStatusResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "error": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorDetail"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "job_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "solution_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solution Id"
+          },
+          "status": {
+            "$ref": "#/components/schemas/JobStatus"
+          }
+        },
+        "required": [
+          "job_id",
+          "status"
+        ],
+        "title": "JobStatusResponse",
+        "type": "object"
+      },
+      "JsonValue": {},
+      "NavigationEdge": {
+        "additionalProperties": false,
+        "properties": {
+          "distance_m": {
+            "exclusiveMinimum": 0.0,
+            "title": "Distance M",
+            "type": "number"
+          },
+          "source": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Source",
+            "type": "string"
+          },
+          "target": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "distance_m"
+        ],
+        "title": "NavigationEdge",
+        "type": "object"
+      },
+      "NavigationGraph": {
+        "additionalProperties": false,
+        "properties": {
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/NavigationEdge"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/NavigationNode"
+            },
+            "title": "Nodes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nodes",
+          "edges"
+        ],
+        "title": "NavigationGraph",
+        "type": "object"
+      },
+      "NavigationNode": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Building Id"
+          },
+          "elevation": {
+            "title": "Elevation",
+            "type": "number"
+          },
+          "floor_number": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Number"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "node_type": {
+            "$ref": "#/components/schemas/NodeType"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "id",
+          "elevation",
+          "building_id",
+          "floor_number",
+          "node_type"
+        ],
+        "title": "NavigationNode",
+        "type": "object"
+      },
+      "NodeType": {
+        "enum": [
+          "entrance",
+          "room_door",
+          "corridor",
+          "stair",
+          "outdoor"
+        ],
+        "title": "NodeType",
+        "type": "string"
+      },
+      "OptimizationSolution": {
+        "additionalProperties": false,
+        "properties": {
+          "objective_value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Objective Value"
+          },
+          "optimized_world": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/World"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "original_solver_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SolverStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "problem_world_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Problem World Id",
+            "type": "string"
+          },
+          "recovery_status": {
+            "$ref": "#/components/schemas/RecoveryStatus"
+          },
+          "runtime_seconds": {
+            "minimum": 0.0,
+            "title": "Runtime Seconds",
+            "type": "number"
+          },
+          "scenario_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "solution_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Solution Id",
+            "type": "string"
+          },
+          "solver_seed": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solver Seed"
+          },
+          "solver_status": {
+            "$ref": "#/components/schemas/SolverStatus"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/OptimizationStrategy"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "strategy",
+          "solver_status",
+          "runtime_seconds",
+          "solution_id",
+          "scenario_id",
+          "problem_world_id",
+          "recovery_status",
+          "verification",
+          "optimized_world"
+        ],
+        "title": "OptimizationSolution",
+        "type": "object"
+      },
+      "OptimizationStrategy": {
+        "enum": [
+          "minimize_disruption",
+          "minimize_walking",
+          "balance_utilization"
+        ],
+        "title": "OptimizationStrategy",
+        "type": "string"
+      },
+      "ParseScenarioRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "campus_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "statement": {
+            "minLength": 1,
+            "title": "Statement",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campus_id",
+          "statement"
+        ],
+        "title": "ParseScenarioRequest",
+        "type": "object"
+      },
+      "ParseScenarioResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "clarification": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clarification"
+          },
+          "events": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "building_closure": "#/components/schemas/BuildingClosure",
+                  "capacity_reduction": "#/components/schemas/CapacityReduction",
+                  "faculty_absence": "#/components/schemas/FacultyAbsence",
+                  "floor_closure": "#/components/schemas/FloorClosure",
+                  "room_closure": "#/components/schemas/RoomClosure"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/RoomClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/FloorClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/BuildingClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/FacultyAbsence"
+                },
+                {
+                  "$ref": "#/components/schemas/CapacityReduction"
+                }
+              ]
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ParseStatus"
+          }
+        },
+        "required": [
+          "status",
+          "events",
+          "clarification"
+        ],
+        "title": "ParseScenarioResponse",
+        "type": "object"
+      },
+      "ParseStatus": {
+        "enum": [
+          "parsed",
+          "clarification_required",
+          "unsupported"
+        ],
+        "title": "ParseStatus",
+        "type": "string"
+      },
+      "Point2D": {
+        "additionalProperties": false,
+        "properties": {
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y"
+        ],
+        "title": "Point2D",
+        "type": "object"
+      },
+      "RecoveryStatus": {
+        "enum": [
+          "complete",
+          "partial",
+          "unavailable"
+        ],
+        "title": "RecoveryStatus",
+        "type": "string"
+      },
+      "Rect": {
+        "additionalProperties": false,
+        "properties": {
+          "depth": {
+            "exclusiveMinimum": 0.0,
+            "title": "Depth",
+            "type": "number"
+          },
+          "width": {
+            "exclusiveMinimum": 0.0,
+            "title": "Width",
+            "type": "number"
+          },
+          "x": {
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "width",
+          "depth"
+        ],
+        "title": "Rect",
+        "type": "object"
+      },
+      "ResourceEffect": {
+        "additionalProperties": false,
+        "properties": {
+          "capacity_limit": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity Limit"
+          },
+          "event_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Event Ids",
+            "type": "array"
+          },
+          "resource_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Resource Id",
+            "type": "string"
+          },
+          "resource_type": {
+            "$ref": "#/components/schemas/ResourceType"
+          },
+          "slot_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "unavailable": {
+            "title": "Unavailable",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "resource_type",
+          "resource_id",
+          "slot_id",
+          "unavailable",
+          "event_ids"
+        ],
+        "title": "ResourceEffect",
+        "type": "object"
+      },
+      "ResourceType": {
+        "enum": [
+          "room",
+          "faculty"
+        ],
+        "title": "ResourceType",
+        "type": "string"
+      },
+      "Room": {
+        "additionalProperties": false,
+        "properties": {
+          "building_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Building Id",
+            "type": "string"
+          },
+          "capacity": {
+            "exclusiveMinimum": 0.0,
+            "title": "Capacity",
+            "type": "integer"
+          },
+          "door_node_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Door Node Id",
+            "type": "string"
+          },
+          "floor_number": {
+            "exclusiveMinimum": 0.0,
+            "title": "Floor Number",
+            "type": "integer"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "rect": {
+            "$ref": "#/components/schemas/Rect"
+          },
+          "room_code": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Room Code",
+            "type": "string"
+          },
+          "room_type": {
+            "$ref": "#/components/schemas/RoomType"
+          }
+        },
+        "required": [
+          "id",
+          "building_id",
+          "room_code",
+          "floor_number",
+          "room_type",
+          "capacity",
+          "rect",
+          "door_node_id"
+        ],
+        "title": "Room",
+        "type": "object"
+      },
+      "RoomClosure": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "minItems": 1,
+            "title": "Days",
+            "type": "array"
+          },
+          "floor_number": {
+            "title": "Floor Number",
+            "type": "null"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "new_capacity": {
+            "title": "New Capacity",
+            "type": "null"
+          },
+          "periods": {
+            "items": {
+              "maximum": 6.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Periods",
+            "type": "array"
+          },
+          "target_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Target Id",
+            "type": "string"
+          },
+          "type": {
+            "const": "room_closure",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "target_id",
+          "days",
+          "periods",
+          "type"
+        ],
+        "title": "RoomClosure",
+        "type": "object"
+      },
+      "RoomType": {
+        "enum": [
+          "lecture",
+          "lab",
+          "seminar"
+        ],
+        "title": "RoomType",
+        "type": "string"
+      },
+      "ScheduledAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "faculty_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Faculty Id",
+            "type": "string"
+          },
+          "room_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Room Id",
+            "type": "string"
+          },
+          "session_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "slot_id": {
+            "description": "Starting weekly time slot",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Slot Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "scheduled",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "status",
+          "room_id",
+          "faculty_id",
+          "slot_id"
+        ],
+        "title": "ScheduledAssignment",
+        "type": "object"
+      },
+      "SimulateScenarioRequest": {
+        "additionalProperties": false,
+        "description": "The route receives scenario_id as a path parameter.",
+        "properties": {},
+        "title": "SimulateScenarioRequest",
+        "type": "object"
+      },
+      "SolverStatus": {
+        "enum": [
+          "optimal",
+          "feasible",
+          "infeasible",
+          "unknown",
+          "model_invalid",
+          "heuristic"
+        ],
+        "title": "SolverStatus",
+        "type": "string"
+      },
+      "StartOptimizationRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "problem_world_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Problem World Id",
+            "type": "string"
+          },
+          "scenario_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/OptimizationStrategy",
+            "default": "minimize_disruption"
+          },
+          "time_limit_seconds": {
+            "default": 30,
+            "maximum": 30.0,
+            "minimum": 1.0,
+            "title": "Time Limit Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "scenario_id",
+          "problem_world_id"
+        ],
+        "title": "StartOptimizationRequest",
+        "type": "object"
+      },
+      "StartOptimizationResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Job Id",
+            "type": "string"
+          },
+          "status": {
+            "const": "queued",
+            "default": "queued",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id"
+        ],
+        "title": "StartOptimizationResponse",
+        "type": "object"
+      },
+      "TimeSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/Weekday"
+          },
+          "end_time": {
+            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+            "title": "End Time",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "period": {
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Period",
+            "type": "integer"
+          },
+          "start_time": {
+            "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+            "title": "Start Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "day",
+          "period",
+          "start_time",
+          "end_time"
+        ],
+        "title": "TimeSlot",
+        "type": "object"
+      },
+      "TimetableResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "campus_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/TimetableRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "time_slots": {
+            "items": {
+              "$ref": "#/components/schemas/TimeSlot"
+            },
+            "title": "Time Slots",
+            "type": "array"
+          },
+          "world_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "World Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "campus_id",
+          "world_id",
+          "time_slots",
+          "rows"
+        ],
+        "title": "TimetableResponse",
+        "type": "object"
+      },
+      "TimetableRow": {
+        "additionalProperties": false,
+        "properties": {
+          "assigned_faculty_name": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Assigned Faculty Name"
+          },
+          "assignment": {
+            "discriminator": {
+              "mapping": {
+                "scheduled": "#/components/schemas/ScheduledAssignment",
+                "unscheduled": "#/components/schemas/UnscheduledAssignment"
+              },
+              "propertyName": "status"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ScheduledAssignment"
+              },
+              {
+                "$ref": "#/components/schemas/UnscheduledAssignment"
+              }
+            ],
+            "title": "Assignment"
+          },
+          "cohort_name": {
+            "minLength": 1,
+            "title": "Cohort Name",
+            "type": "string"
+          },
+          "department_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Department Id",
+            "type": "string"
+          },
+          "room_code": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Code"
+          },
+          "session": {
+            "$ref": "#/components/schemas/AcademicSession"
+          }
+        },
+        "required": [
+          "session",
+          "assignment",
+          "department_id",
+          "cohort_name"
+        ],
+        "title": "TimetableRow",
+        "type": "object"
+      },
+      "UnscheduledAssignment": {
+        "additionalProperties": false,
+        "properties": {
+          "faculty_id": {
+            "title": "Faculty Id",
+            "type": "null"
+          },
+          "room_id": {
+            "title": "Room Id",
+            "type": "null"
+          },
+          "session_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "slot_id": {
+            "title": "Slot Id",
+            "type": "null"
+          },
+          "status": {
+            "const": "unscheduled",
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "status"
+        ],
+        "title": "UnscheduledAssignment",
+        "type": "object"
+      },
+      "VerificationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "hard_violations": {
+            "minimum": 0.0,
+            "title": "Hard Violations",
+            "type": "integer"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "unresolved_session_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            "title": "Unresolved Session Ids",
+            "type": "array"
+          },
+          "unscheduled_sessions": {
+            "minimum": 0.0,
+            "title": "Unscheduled Sessions",
+            "type": "integer"
+          },
+          "violations": {
+            "items": {
+              "$ref": "#/components/schemas/Conflict"
+            },
+            "title": "Violations",
+            "type": "array"
+          }
+        },
+        "required": [
+          "passed",
+          "hard_violations",
+          "unscheduled_sessions",
+          "unresolved_session_ids",
+          "violations"
+        ],
+        "title": "VerificationResult",
+        "type": "object"
+      },
+      "Weekday": {
+        "enum": [
+          "monday",
+          "tuesday",
+          "wednesday",
+          "thursday",
+          "friday"
+        ],
+        "title": "Weekday",
+        "type": "string"
+      },
+      "World": {
+        "additionalProperties": false,
+        "properties": {
+          "affected_session_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            "title": "Affected Session Ids",
+            "type": "array"
+          },
+          "assignments": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "scheduled": "#/components/schemas/ScheduledAssignment",
+                  "unscheduled": "#/components/schemas/UnscheduledAssignment"
+                },
+                "propertyName": "status"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ScheduledAssignment"
+                },
+                {
+                  "$ref": "#/components/schemas/UnscheduledAssignment"
+                }
+              ]
+            },
+            "title": "Assignments",
+            "type": "array"
+          },
+          "campus_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/Conflict"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "dataset_kind": {
+            "default": "generated",
+            "enum": [
+              "generated",
+              "illustrative_fixture"
+            ],
+            "title": "Dataset Kind",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "building_closure": "#/components/schemas/BuildingClosure",
+                  "capacity_reduction": "#/components/schemas/CapacityReduction",
+                  "faculty_absence": "#/components/schemas/FacultyAbsence",
+                  "floor_closure": "#/components/schemas/FloorClosure",
+                  "room_closure": "#/components/schemas/RoomClosure"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/RoomClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/FloorClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/BuildingClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/FacultyAbsence"
+                },
+                {
+                  "$ref": "#/components/schemas/CapacityReduction"
+                }
+              ]
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "metrics": {
+            "$ref": "#/components/schemas/WorldMetrics"
+          },
+          "parent_world_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Parent World Id"
+          },
+          "resource_effects": {
+            "items": {
+              "$ref": "#/components/schemas/ResourceEffect"
+            },
+            "title": "Resource Effects",
+            "type": "array"
+          },
+          "scenario_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scenario Id"
+          },
+          "unresolved_session_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            "title": "Unresolved Session Ids",
+            "type": "array"
+          },
+          "world_type": {
+            "$ref": "#/components/schemas/WorldType"
+          }
+        },
+        "required": [
+          "id",
+          "campus_id",
+          "scenario_id",
+          "parent_world_id",
+          "world_type",
+          "events",
+          "resource_effects",
+          "assignments",
+          "affected_session_ids",
+          "unresolved_session_ids",
+          "conflicts",
+          "metrics",
+          "created_at"
+        ],
+        "title": "World",
+        "type": "object"
+      },
+      "WorldComparison": {
+        "additionalProperties": false,
+        "properties": {
+          "current_metrics": {
+            "$ref": "#/components/schemas/WorldMetrics"
+          },
+          "current_world_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Current World Id",
+            "type": "string"
+          },
+          "optimized_metrics": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorldMetrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "optimized_world_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimized World Id"
+          },
+          "problem_metrics": {
+            "$ref": "#/components/schemas/WorldMetrics"
+          },
+          "problem_world_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Problem World Id",
+            "type": "string"
+          },
+          "scenario_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "solution_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solution Id"
+          },
+          "verification_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecoveryStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "scenario_id",
+          "solution_id",
+          "current_world_id",
+          "problem_world_id",
+          "optimized_world_id",
+          "current_metrics",
+          "problem_metrics",
+          "optimized_metrics",
+          "verification_status"
+        ],
+        "title": "WorldComparison",
+        "type": "object"
+      },
+      "WorldMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "affected_sessions": {
+            "minimum": 0.0,
+            "title": "Affected Sessions",
+            "type": "integer"
+          },
+          "conflict_count": {
+            "minimum": 0.0,
+            "title": "Conflict Count",
+            "type": "integer"
+          },
+          "estimated_walking_distance_m": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Estimated Walking Distance M"
+          },
+          "faculty_changes": {
+            "minimum": 0.0,
+            "title": "Faculty Changes",
+            "type": "integer"
+          },
+          "hard_violations": {
+            "minimum": 0.0,
+            "title": "Hard Violations",
+            "type": "integer"
+          },
+          "room_changes": {
+            "minimum": 0.0,
+            "title": "Room Changes",
+            "type": "integer"
+          },
+          "room_utilization_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Room Utilization Percent"
+          },
+          "scheduled_sessions": {
+            "minimum": 0.0,
+            "title": "Scheduled Sessions",
+            "type": "integer"
+          },
+          "slot_changes": {
+            "minimum": 0.0,
+            "title": "Slot Changes",
+            "type": "integer"
+          },
+          "total_sessions": {
+            "minimum": 0.0,
+            "title": "Total Sessions",
+            "type": "integer"
+          },
+          "unscheduled_sessions": {
+            "minimum": 0.0,
+            "title": "Unscheduled Sessions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_sessions",
+          "scheduled_sessions",
+          "unscheduled_sessions",
+          "affected_sessions",
+          "conflict_count",
+          "hard_violations",
+          "room_changes",
+          "slot_changes",
+          "faculty_changes",
+          "room_utilization_percent"
+        ],
+        "title": "WorldMetrics",
+        "type": "object"
+      },
+      "WorldType": {
+        "enum": [
+          "current",
+          "problem",
+          "optimized"
+        ],
+        "title": "WorldType",
+        "type": "string"
+      }
+    }
+  },
+  "info": {
+    "title": "PARALLEL WORLD",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/campus/generate": {
+      "post": {
+        "operationId": "generate_campus_api_campus_generate_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateCampusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenerateCampusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Generate Campus"
+      }
+    },
+    "/api/campus/{campus_id}/current": {
+      "get": {
+        "operationId": "current_world_api_campus__campus_id__current_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campus_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Campus Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/World"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Current World"
+      }
+    },
+    "/api/campus/{campus_id}/layout": {
+      "get": {
+        "operationId": "campus_layout_api_campus__campus_id__layout_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campus_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Campus Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampusLayoutResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Campus Layout"
+      }
+    },
+    "/api/campus/{campus_id}/summary": {
+      "get": {
+        "operationId": "campus_summary_api_campus__campus_id__summary_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campus_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Campus Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampusSummaryResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Campus Summary"
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/api/jobs/optimize": {
+      "post": {
+        "operationId": "start_optimization_api_jobs_optimize_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartOptimizationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StartOptimizationResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Start Optimization"
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "get": {
+        "operationId": "job_status_api_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobStatusResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Job Status"
+      }
+    },
+    "/api/scenarios": {
+      "post": {
+        "operationId": "confirm_scenario_api_scenarios_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmScenarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfirmScenarioResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Confirm Scenario"
+      }
+    },
+    "/api/scenarios/parse": {
+      "post": {
+        "operationId": "parse_scenario_api_scenarios_parse_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ParseScenarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ParseScenarioResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Parse Scenario"
+      }
+    },
+    "/api/scenarios/{scenario_id}/comparison": {
+      "get": {
+        "operationId": "compare_worlds_api_scenarios__scenario_id__comparison_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scenario_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Scenario Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "solution_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Solution Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorldComparison"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Compare Worlds"
+      }
+    },
+    "/api/scenarios/{scenario_id}/simulate": {
+      "post": {
+        "operationId": "simulate_scenario_api_scenarios__scenario_id__simulate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scenario_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Scenario Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SimulateScenarioRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/World"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Simulate Scenario"
+      }
+    },
+    "/api/solutions/{solution_id}": {
+      "get": {
+        "operationId": "get_solution_api_solutions__solution_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "solution_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Solution Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptimizationSolution"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Get Solution"
+      }
+    },
+    "/api/worlds/{world_id}/timetable": {
+      "get": {
+        "operationId": "timetable_api_worlds__world_id__timetable_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "world_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "World Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "department_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Department Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "faculty_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Faculty Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cohort_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cohort Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "room_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Room Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TimetableResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Timetable"
+      }
+    }
+  }
+}
