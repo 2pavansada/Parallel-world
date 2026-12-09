@@ -820,6 +820,7 @@ Classify optimization outcomes as:
 - No usable recovery schedule exists.
 - Verification fails.
 - The solver fails to produce a usable candidate.
+- The candidate leaves every session unscheduled.
 
 Do not present invalid assignments as a successful Optimized World.
 

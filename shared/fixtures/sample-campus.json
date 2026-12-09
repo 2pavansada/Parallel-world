@@ -1,0 +1,255 @@
+{
+  "campus": {
+    "id": "fixture-campus",
+    "name": "Illustrative contract fixture campus",
+    "seed": 2026,
+    "generator_version": "illustrative",
+    "checksum": null,
+    "synthetic_data": true,
+    "dataset_kind": "illustrative_fixture"
+  },
+  "departments": [
+    {
+      "id": "dept-cse",
+      "code": "CSE",
+      "name": "Computer Science and Engineering"
+    }
+  ],
+  "buildings": [
+    {
+      "id": "building-a",
+      "code": "A",
+      "name": "CSE Block",
+      "department_id": "dept-cse",
+      "origin": {
+        "x": 0,
+        "y": 0
+      },
+      "width": 30,
+      "depth": 20,
+      "floors": 1,
+      "floor_height": 3.5
+    }
+  ],
+  "floors": [
+    {
+      "building_id": "building-a",
+      "floor_number": 1,
+      "corridor": {
+        "x": 0,
+        "y": 8,
+        "width": 30,
+        "depth": 4
+      }
+    }
+  ],
+  "rooms": [
+    {
+      "id": "room-a-101",
+      "building_id": "building-a",
+      "room_code": "A-101",
+      "floor_number": 1,
+      "room_type": "lecture",
+      "capacity": 80,
+      "rect": {
+        "x": 0,
+        "y": 0,
+        "width": 10,
+        "depth": 8
+      },
+      "door_node_id": "node-a-101"
+    },
+    {
+      "id": "room-a-104",
+      "building_id": "building-a",
+      "room_code": "A-104",
+      "floor_number": 1,
+      "room_type": "lab",
+      "capacity": 65,
+      "rect": {
+        "x": 0,
+        "y": 12,
+        "width": 15,
+        "depth": 8
+      },
+      "door_node_id": "node-a-104"
+    }
+  ],
+  "faculty": [
+    {
+      "id": "faculty-cse-001",
+      "department_id": "dept-cse",
+      "name": "Synthetic Faculty 001",
+      "qualifications": [
+        "CSE-PF"
+      ],
+      "available_slot_ids": [
+        "monday-1",
+        "monday-2",
+        "monday-3",
+        "monday-4",
+        "monday-5",
+        "monday-6"
+      ],
+      "max_daily_periods": 5
+    }
+  ],
+  "cohorts": [
+    {
+      "id": "cohort-cse-y1",
+      "department_id": "dept-cse",
+      "home_building_id": "building-a",
+      "name": "CSE Year 1",
+      "academic_year": 1,
+      "student_count": 63
+    }
+  ],
+  "subjects": [
+    {
+      "code": "CSE-PF",
+      "name": "Programming Fundamentals",
+      "department_id": "dept-cse"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "session-cse-y1-001",
+      "campus_id": "fixture-campus",
+      "cohort_id": "cohort-cse-y1",
+      "faculty_id": "faculty-cse-001",
+      "subject_code": "CSE-PF",
+      "subject_name": "Programming Fundamentals",
+      "required_room_type": "lab",
+      "enrollment": 63,
+      "duration_periods": 2
+    },
+    {
+      "id": "session-cse-y1-002",
+      "campus_id": "fixture-campus",
+      "cohort_id": "cohort-cse-y1",
+      "faculty_id": "faculty-cse-001",
+      "subject_code": "CSE-PF",
+      "subject_name": "Programming Fundamentals",
+      "required_room_type": "lecture",
+      "enrollment": 63,
+      "duration_periods": 1
+    }
+  ],
+  "time_slots": [
+    {
+      "id": "monday-1",
+      "day": "monday",
+      "period": 1,
+      "start_time": "09:00",
+      "end_time": "10:00"
+    },
+    {
+      "id": "monday-2",
+      "day": "monday",
+      "period": 2,
+      "start_time": "10:00",
+      "end_time": "11:00"
+    },
+    {
+      "id": "monday-3",
+      "day": "monday",
+      "period": 3,
+      "start_time": "11:15",
+      "end_time": "12:15"
+    },
+    {
+      "id": "monday-4",
+      "day": "monday",
+      "period": 4,
+      "start_time": "12:15",
+      "end_time": "13:15"
+    },
+    {
+      "id": "monday-5",
+      "day": "monday",
+      "period": 5,
+      "start_time": "14:00",
+      "end_time": "15:00"
+    },
+    {
+      "id": "monday-6",
+      "day": "monday",
+      "period": 6,
+      "start_time": "15:00",
+      "end_time": "16:00"
+    }
+  ],
+  "navigation_graph": {
+    "nodes": [
+      {
+        "id": "node-a-101",
+        "x": 5,
+        "y": 8,
+        "elevation": 0,
+        "building_id": "building-a",
+        "floor_number": 1,
+        "node_type": "room_door"
+      },
+      {
+        "id": "node-a-corridor",
+        "x": 5,
+        "y": 10,
+        "elevation": 0,
+        "building_id": "building-a",
+        "floor_number": 1,
+        "node_type": "corridor"
+      },
+      {
+        "id": "node-a-104",
+        "x": 5,
+        "y": 12,
+        "elevation": 0,
+        "building_id": "building-a",
+        "floor_number": 1,
+        "node_type": "room_door"
+      },
+      {
+        "id": "node-a-entrance",
+        "x": 0,
+        "y": 10,
+        "elevation": 0,
+        "building_id": "building-a",
+        "floor_number": 1,
+        "node_type": "entrance"
+      }
+    ],
+    "edges": [
+      {
+        "source": "node-a-101",
+        "target": "node-a-corridor",
+        "distance_m": 2
+      },
+      {
+        "source": "node-a-104",
+        "target": "node-a-corridor",
+        "distance_m": 2
+      },
+      {
+        "source": "node-a-corridor",
+        "target": "node-a-entrance",
+        "distance_m": 5
+      }
+    ]
+  },
+  "baseline_assignments": [
+    {
+      "session_id": "session-cse-y1-001",
+      "room_id": "room-a-104",
+      "slot_id": "monday-1",
+      "faculty_id": "faculty-cse-001",
+      "status": "scheduled"
+    },
+    {
+      "session_id": "session-cse-y1-002",
+      "room_id": "room-a-101",
+      "slot_id": "monday-5",
+      "faculty_id": "faculty-cse-001",
+      "status": "scheduled"
+    }
+  ]
+}

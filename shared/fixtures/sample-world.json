@@ -1,0 +1,96 @@
+{
+  "id": "fixture-problem",
+  "campus_id": "fixture-campus",
+  "scenario_id": "fixture-scenario",
+  "parent_world_id": "fixture-current",
+  "world_type": "problem",
+  "dataset_kind": "illustrative_fixture",
+  "events": [
+    {
+      "id": "event-001",
+      "type": "room_closure",
+      "target_id": "room-a-104",
+      "days": [
+        "monday"
+      ],
+      "periods": [
+        2
+      ]
+    }
+  ],
+  "resource_effects": [
+    {
+      "resource_type": "room",
+      "resource_id": "room-a-104",
+      "slot_id": "monday-2",
+      "unavailable": true,
+      "event_ids": [
+        "event-001"
+      ]
+    }
+  ],
+  "assignments": [
+    {
+      "session_id": "session-cse-y1-001",
+      "status": "unscheduled"
+    },
+    {
+      "session_id": "session-cse-y1-002",
+      "room_id": "room-a-101",
+      "slot_id": "monday-5",
+      "faculty_id": "faculty-cse-001",
+      "status": "scheduled"
+    }
+  ],
+  "affected_session_ids": [
+    "session-cse-y1-001"
+  ],
+  "unresolved_session_ids": [
+    "session-cse-y1-001"
+  ],
+  "conflicts": [
+    {
+      "id": "conflict-impact",
+      "type": "resource_unavailable",
+      "category": "disruption_impact",
+      "severity": "high",
+      "session_ids": [
+        "session-cse-y1-001"
+      ],
+      "entity_ids": [
+        "room-a-104"
+      ],
+      "slot_ids": [
+        "monday-2"
+      ],
+      "event_ids": [
+        "event-001"
+      ],
+      "message": "Illustrative closure overlaps the second period of the original lab booking."
+    },
+    {
+      "id": "conflict-unscheduled",
+      "type": "unscheduled",
+      "category": "unscheduled",
+      "severity": "medium",
+      "session_ids": [
+        "session-cse-y1-001"
+      ],
+      "message": "Illustrative lab needs a new booking."
+    }
+  ],
+  "metrics": {
+    "total_sessions": 2,
+    "scheduled_sessions": 1,
+    "unscheduled_sessions": 1,
+    "affected_sessions": 1,
+    "conflict_count": 1,
+    "hard_violations": 0,
+    "room_changes": 0,
+    "slot_changes": 0,
+    "faculty_changes": 0,
+    "room_utilization_percent": 9.090909090909092,
+    "estimated_walking_distance_m": null
+  },
+  "created_at": "2026-01-01T00:00:00Z"
+}

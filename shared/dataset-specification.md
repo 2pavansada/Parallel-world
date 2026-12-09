@@ -17,6 +17,7 @@ All developers shall use compatible entity definitions, identifiers, geometry co
 - Campus name: Parallel World Campus
 - Academic buildings: 4
 - Floors per building: 4
+- Total floors: 16
 - Rooms per floor: 5
 - Total rooms: 80
 - Departments: 4
@@ -248,6 +249,8 @@ Examples:
 
 Multi-period sessions shall occupy consecutive compatible periods on the same academic day.
 
+The assignment slot_id identifies the start. Under the default times a two-period lab can start at period 1, 3 or 5.
+
 The generator shall not schedule a continuous laboratory session across a designated break.
 
 ## 10. Academic Sessions
@@ -310,6 +313,8 @@ Each edge shall contain:
 - target
 - distance_m
 
+Nodes use campus-global coordinates. Outdoor nodes use null building_id and floor_number. For the MVP, each edge is undirected and stored once.
+
 Distances shall be calculated from the defined geometry or pathway length.
 
 The graph shall support weighted shortest-path calculations.
@@ -323,13 +328,17 @@ The complete campus dataset shall contain the following top-level properties:
 - campus
 - departments
 - buildings
+- floors
 - rooms
 - faculty
 - cohorts
+- subjects
 - sessions
 - time_slots
 - navigation_graph
 - baseline_assignments
+
+The floors collection contains each floor's building ID, one-based number and building-local corridor rectangle. Subjects have campus-scoped codes and provide the names referenced by sessions and the codes referenced by faculty qualifications. Session faculty_id identifies the original instructor. Assignment faculty_id identifies the assigned instructor.
 
 The intelligence module shall generate the dataset.
 
@@ -471,7 +480,7 @@ The following implementation files shall be created during the permitted develop
 
 Fixtures must conform to the approved machine-readable schemas.
 
-Mock fixtures shall be clearly identified and must not be presented as actual optimization results.
+Illustrative fixtures use dataset_kind illustrative_fixture on campus and world payloads. They use a reduced campus and are reserved for contract tests. The campus schema is generated from Pydantic. The API artifact is generated from the actual FastAPI routes once available.
 
 ---
 

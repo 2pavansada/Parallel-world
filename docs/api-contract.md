@@ -148,6 +148,8 @@ The floor_number field is required for floor closures.
 
 The new_capacity field is required for capacity reduction events.
 
+Confirmed windows require explicit, nonempty, unique days and periods. Events apply to every selected day and period combination. If events overlap, a closure takes precedence and the lowest active capacity limit applies to a room that remains open.
+
 ### 5.2 Assignment
 
 ```json
@@ -162,7 +164,7 @@ The new_capacity field is required for capacity reduction events.
 
 For unscheduled assignments, room_id, faculty_id and slot_id shall be null.
 
-Session duration shall be obtained from the corresponding session definition.
+The slot_id is the starting weekly slot. Use the session duration and campus slot times to determine occupied periods. Two-period labs may start at periods 1, 3 or 5 under the default schedule.
 
 ### 5.3 Conflict
 
@@ -170,10 +172,12 @@ Session duration shall be obtained from the corresponding session definition.
 {
   "id": "conflict-001",
   "type": "resource_unavailable",
+  "category": "disruption_impact",
   "severity": "high",
   "session_ids": ["session-001"],
   "entity_ids": ["room-a-101"],
   "slot_ids": ["monday-1"],
+  "event_ids": ["event-001"],
   "message": "An assigned classroom is unavailable."
 }
 ```
@@ -202,12 +206,12 @@ Metric definitions:
 - Scheduled sessions: Number of sessions with assignments.
 - Unscheduled sessions: Number of sessions without assignments.
 - Affected sessions: Number of baseline sessions directly impacted by disruption events.
-- Conflict count: Number of reported conflict records.
+- Conflict count: Number of active findings in the hard_violation and unscheduled categories. Historical disruption_impact findings retain the event and original affected session references.
 - Hard violations: Number of detected violations of scheduling constraints, excluding separately reported unscheduled sessions.
-- Room changes: Number of scheduled sessions assigned to a different room compared with the baseline.
+- Room changes: Number of sessions scheduled in both worlds with a different room from the baseline.
 - Slot changes: Number of scheduled sessions assigned to a different starting time slot.
 - Faculty changes: Number of scheduled sessions assigned to a different faculty member.
-- Room utilization: Occupied available room-periods divided by total available room-periods, multiplied by 100.
+- Room utilization: Distinct occupied available room-periods divided by total available room-periods, multiplied by 100. Return null when no room-period is available.
 - Estimated walking distance: Cohort-size-weighted total estimated travel distance, when calculated.
 
 Unavailable or unimplemented metrics shall be null rather than fabricated.
@@ -221,13 +225,19 @@ A world response shall contain:
 - scenario_id
 - parent_world_id
 - world_type
+- dataset_kind
 - events
+- resource_effects
 - assignments
+- affected_session_ids
+- unresolved_session_ids
 - conflicts
 - metrics
 - created_at
 
 All three world types shall use the same response structure.
+
+Each resource effect identifies a room or faculty member, one weekly slot, availability, the effective capacity limit if applicable, and the contributing event IDs. Problem and Optimized Worlds retain the original affected session IDs. Unresolved session IDs identify the current unscheduled assignments.
 
 ## 6. Core API Endpoints
 
@@ -286,6 +296,7 @@ Response fields:
 - campus_id
 - coordinate_system
 - buildings
+- floors
 - rooms
 - navigation_graph
 
@@ -314,7 +325,7 @@ Example room:
   "room_code": "A-101",
   "floor_number": 1,
   "room_type": "lecture",
-  "capacity": 60,
+  "capacity": 80,
   "rect": {
     "x": 0,
     "y": 0,
@@ -445,6 +456,8 @@ Response: HTTP 201
 
 Structured form inputs may use this endpoint without calling the natural language parser.
 
+For structured input, original_statement may be omitted or null.
+
 ### API-08: Simulate Scenario
 
 POST /api/scenarios/{scenario_id}/simulate
@@ -545,6 +558,7 @@ Response:
     "passed": true,
     "hard_violations": 0,
     "unscheduled_sessions": 0,
+    "unresolved_session_ids": [],
     "violations": []
   },
   "optimized_world": {
@@ -562,6 +576,8 @@ Verification shall be performed independently of the solver.
 
 A complete recovery requires zero hard violations and zero unscheduled sessions.
 
+A partial recovery requires a passing independent verification and a mix of scheduled and unresolved sessions. An all-unscheduled candidate, a failed verification, or an outcome with no candidate has recovery status unavailable and a null Optimized World. Verification is null when no candidate was evaluated.
+
 ### API-12: Compare Worlds
 
 GET /api/scenarios/{scenario_id}/comparison
@@ -570,7 +586,7 @@ Optional query parameter:
 
 solution_id
 
-If omitted, the backend shall return the latest available solution for the scenario.
+If omitted, the backend shall select the latest persisted solution for the scenario by creation time and ID, including unavailable outcomes. Use the selected solution's Problem World. With no persisted solution, the solution and optimized fields are null.
 
 Response fields:
 
@@ -583,6 +599,8 @@ Response fields:
 - problem_metrics
 - optimized_metrics
 - verification_status
+
+The verification_status field carries the selected solution's recovery status, or null when no solution exists.
 
 All metrics shall follow the shared WorldMetrics model.
 
@@ -603,7 +621,7 @@ Optional filters:
 - cohort_id
 - room_id
 
-Returns assignments with relevant session and resource details.
+Returns campus_id, world_id, the campus time_slots and filtered rows. Each row contains the session, assignment, department_id, cohort_name, assigned_faculty_name and room_code. The room and assigned faculty labels are null for unscheduled rows.
 
 ### API-14: Upload Building Photograph
 

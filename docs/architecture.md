@@ -162,6 +162,10 @@ The shared directory shall contain:
 
 Pydantic models and the generated OpenAPI specification shall define the authoritative API contract.
 
+`shared/models.py` owns the domain types, and `shared/api_models.py` defines the HTTP request and response types. Structural validation checks payloads, campus references and snapshot consistency. Independent verification reconstructs scheduling occupancy and evaluates feasibility. The backend must complete both stages before publishing an accepted baseline or usable recovery.
+
+The campus JSON Schema is exported from the domain model. OpenAPI is exported after the FastAPI routes bind the shared types.
+
 Frontend TypeScript API types should be generated from OpenAPI where practical.
 
 All developers must approve breaking contract changes before implementation.

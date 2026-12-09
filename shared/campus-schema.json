@@ -1,0 +1,835 @@
+{
+  "$defs": {
+    "AcademicSession": {
+      "additionalProperties": false,
+      "properties": {
+        "campus_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Campus Id",
+          "type": "string"
+        },
+        "cohort_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Cohort Id",
+          "type": "string"
+        },
+        "duration_periods": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Duration Periods",
+          "type": "integer"
+        },
+        "enrollment": {
+          "exclusiveMinimum": 0,
+          "title": "Enrollment",
+          "type": "integer"
+        },
+        "faculty_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Faculty Id",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "required_room_type": {
+          "$ref": "#/$defs/RoomType"
+        },
+        "subject_code": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Subject Code",
+          "type": "string"
+        },
+        "subject_name": {
+          "minLength": 1,
+          "title": "Subject Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "campus_id",
+        "cohort_id",
+        "faculty_id",
+        "subject_code",
+        "subject_name",
+        "required_room_type",
+        "enrollment",
+        "duration_periods"
+      ],
+      "title": "AcademicSession",
+      "type": "object"
+    },
+    "Building": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Code",
+          "type": "string"
+        },
+        "department_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Department Id",
+          "type": "string"
+        },
+        "depth": {
+          "exclusiveMinimum": 0,
+          "title": "Depth",
+          "type": "number"
+        },
+        "floor_height": {
+          "exclusiveMinimum": 0,
+          "title": "Floor Height",
+          "type": "number"
+        },
+        "floors": {
+          "exclusiveMinimum": 0,
+          "title": "Floors",
+          "type": "integer"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "origin": {
+          "$ref": "#/$defs/Point2D"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name",
+        "department_id",
+        "origin",
+        "width",
+        "depth",
+        "floors",
+        "floor_height"
+      ],
+      "title": "Building",
+      "type": "object"
+    },
+    "CampusMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "checksum": {
+          "anyOf": [
+            {
+              "pattern": "^[a-f0-9]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Checksum"
+        },
+        "dataset_kind": {
+          "default": "generated",
+          "enum": [
+            "generated",
+            "illustrative_fixture"
+          ],
+          "title": "Dataset Kind",
+          "type": "string"
+        },
+        "generator_version": {
+          "minLength": 1,
+          "title": "Generator Version",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "seed": {
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        },
+        "synthetic_data": {
+          "const": true,
+          "default": true,
+          "title": "Synthetic Data",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "seed",
+        "generator_version",
+        "checksum"
+      ],
+      "title": "CampusMetadata",
+      "type": "object"
+    },
+    "Cohort": {
+      "additionalProperties": false,
+      "properties": {
+        "academic_year": {
+          "maximum": 4,
+          "minimum": 1,
+          "title": "Academic Year",
+          "type": "integer"
+        },
+        "department_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Department Id",
+          "type": "string"
+        },
+        "home_building_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Home Building Id",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "student_count": {
+          "exclusiveMinimum": 0,
+          "title": "Student Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "department_id",
+        "home_building_id",
+        "name",
+        "academic_year",
+        "student_count"
+      ],
+      "title": "Cohort",
+      "type": "object"
+    },
+    "Department": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Code",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name"
+      ],
+      "title": "Department",
+      "type": "object"
+    },
+    "Faculty": {
+      "additionalProperties": false,
+      "properties": {
+        "available_slot_ids": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "type": "string"
+          },
+          "title": "Available Slot Ids",
+          "type": "array"
+        },
+        "department_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Department Id",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "max_daily_periods": {
+          "default": 5,
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Max Daily Periods",
+          "type": "integer"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "qualifications": {
+          "items": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "type": "string"
+          },
+          "title": "Qualifications",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "department_id",
+        "name",
+        "qualifications",
+        "available_slot_ids"
+      ],
+      "title": "Faculty",
+      "type": "object"
+    },
+    "FloorLayout": {
+      "additionalProperties": false,
+      "properties": {
+        "building_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Building Id",
+          "type": "string"
+        },
+        "corridor": {
+          "$ref": "#/$defs/Rect"
+        },
+        "floor_number": {
+          "exclusiveMinimum": 0,
+          "title": "Floor Number",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "building_id",
+        "floor_number",
+        "corridor"
+      ],
+      "title": "FloorLayout",
+      "type": "object"
+    },
+    "NavigationEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "distance_m": {
+          "exclusiveMinimum": 0,
+          "title": "Distance M",
+          "type": "number"
+        },
+        "source": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Target",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "distance_m"
+      ],
+      "title": "NavigationEdge",
+      "type": "object"
+    },
+    "NavigationGraph": {
+      "additionalProperties": false,
+      "properties": {
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/NavigationEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/NavigationNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "required": [
+        "nodes",
+        "edges"
+      ],
+      "title": "NavigationGraph",
+      "type": "object"
+    },
+    "NavigationNode": {
+      "additionalProperties": false,
+      "properties": {
+        "building_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Building Id"
+        },
+        "elevation": {
+          "title": "Elevation",
+          "type": "number"
+        },
+        "floor_number": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Floor Number"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "node_type": {
+          "$ref": "#/$defs/NodeType"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "id",
+        "elevation",
+        "building_id",
+        "floor_number",
+        "node_type"
+      ],
+      "title": "NavigationNode",
+      "type": "object"
+    },
+    "NodeType": {
+      "enum": [
+        "entrance",
+        "room_door",
+        "corridor",
+        "stair",
+        "outdoor"
+      ],
+      "title": "NodeType",
+      "type": "string"
+    },
+    "Point2D": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "title": "Point2D",
+      "type": "object"
+    },
+    "Rect": {
+      "additionalProperties": false,
+      "properties": {
+        "depth": {
+          "exclusiveMinimum": 0,
+          "title": "Depth",
+          "type": "number"
+        },
+        "width": {
+          "exclusiveMinimum": 0,
+          "title": "Width",
+          "type": "number"
+        },
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "width",
+        "depth"
+      ],
+      "title": "Rect",
+      "type": "object"
+    },
+    "Room": {
+      "additionalProperties": false,
+      "properties": {
+        "building_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Building Id",
+          "type": "string"
+        },
+        "capacity": {
+          "exclusiveMinimum": 0,
+          "title": "Capacity",
+          "type": "integer"
+        },
+        "door_node_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Door Node Id",
+          "type": "string"
+        },
+        "floor_number": {
+          "exclusiveMinimum": 0,
+          "title": "Floor Number",
+          "type": "integer"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "rect": {
+          "$ref": "#/$defs/Rect"
+        },
+        "room_code": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Room Code",
+          "type": "string"
+        },
+        "room_type": {
+          "$ref": "#/$defs/RoomType"
+        }
+      },
+      "required": [
+        "id",
+        "building_id",
+        "room_code",
+        "floor_number",
+        "room_type",
+        "capacity",
+        "rect",
+        "door_node_id"
+      ],
+      "title": "Room",
+      "type": "object"
+    },
+    "RoomType": {
+      "enum": [
+        "lecture",
+        "lab",
+        "seminar"
+      ],
+      "title": "RoomType",
+      "type": "string"
+    },
+    "ScheduledAssignment": {
+      "additionalProperties": false,
+      "properties": {
+        "faculty_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Faculty Id",
+          "type": "string"
+        },
+        "room_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Room Id",
+          "type": "string"
+        },
+        "session_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "slot_id": {
+          "description": "Starting weekly time slot",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Slot Id",
+          "type": "string"
+        },
+        "status": {
+          "const": "scheduled",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "status",
+        "room_id",
+        "faculty_id",
+        "slot_id"
+      ],
+      "title": "ScheduledAssignment",
+      "type": "object"
+    },
+    "Subject": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Code",
+          "type": "string"
+        },
+        "department_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Department Id",
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "department_id"
+      ],
+      "title": "Subject",
+      "type": "object"
+    },
+    "TimeSlot": {
+      "additionalProperties": false,
+      "properties": {
+        "day": {
+          "$ref": "#/$defs/Weekday"
+        },
+        "end_time": {
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+          "title": "End Time",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "period": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Period",
+          "type": "integer"
+        },
+        "start_time": {
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$",
+          "title": "Start Time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "day",
+        "period",
+        "start_time",
+        "end_time"
+      ],
+      "title": "TimeSlot",
+      "type": "object"
+    },
+    "UnscheduledAssignment": {
+      "additionalProperties": false,
+      "properties": {
+        "faculty_id": {
+          "default": null,
+          "title": "Faculty Id",
+          "type": "null"
+        },
+        "room_id": {
+          "default": null,
+          "title": "Room Id",
+          "type": "null"
+        },
+        "session_id": {
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+          "title": "Session Id",
+          "type": "string"
+        },
+        "slot_id": {
+          "default": null,
+          "title": "Slot Id",
+          "type": "null"
+        },
+        "status": {
+          "const": "unscheduled",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "session_id",
+        "status"
+      ],
+      "title": "UnscheduledAssignment",
+      "type": "object"
+    },
+    "Weekday": {
+      "enum": [
+        "monday",
+        "tuesday",
+        "wednesday",
+        "thursday",
+        "friday"
+      ],
+      "title": "Weekday",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "baseline_assignments": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "scheduled": "#/$defs/ScheduledAssignment",
+            "unscheduled": "#/$defs/UnscheduledAssignment"
+          },
+          "propertyName": "status"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/ScheduledAssignment"
+          },
+          {
+            "$ref": "#/$defs/UnscheduledAssignment"
+          }
+        ]
+      },
+      "title": "Baseline Assignments",
+      "type": "array"
+    },
+    "buildings": {
+      "items": {
+        "$ref": "#/$defs/Building"
+      },
+      "title": "Buildings",
+      "type": "array"
+    },
+    "campus": {
+      "$ref": "#/$defs/CampusMetadata"
+    },
+    "cohorts": {
+      "items": {
+        "$ref": "#/$defs/Cohort"
+      },
+      "title": "Cohorts",
+      "type": "array"
+    },
+    "departments": {
+      "items": {
+        "$ref": "#/$defs/Department"
+      },
+      "title": "Departments",
+      "type": "array"
+    },
+    "faculty": {
+      "items": {
+        "$ref": "#/$defs/Faculty"
+      },
+      "title": "Faculty",
+      "type": "array"
+    },
+    "floors": {
+      "items": {
+        "$ref": "#/$defs/FloorLayout"
+      },
+      "title": "Floors",
+      "type": "array"
+    },
+    "navigation_graph": {
+      "$ref": "#/$defs/NavigationGraph"
+    },
+    "rooms": {
+      "items": {
+        "$ref": "#/$defs/Room"
+      },
+      "title": "Rooms",
+      "type": "array"
+    },
+    "sessions": {
+      "items": {
+        "$ref": "#/$defs/AcademicSession"
+      },
+      "title": "Sessions",
+      "type": "array"
+    },
+    "subjects": {
+      "items": {
+        "$ref": "#/$defs/Subject"
+      },
+      "title": "Subjects",
+      "type": "array"
+    },
+    "time_slots": {
+      "items": {
+        "$ref": "#/$defs/TimeSlot"
+      },
+      "title": "Time Slots",
+      "type": "array"
+    }
+  },
+  "required": [
+    "campus",
+    "departments",
+    "buildings",
+    "floors",
+    "rooms",
+    "faculty",
+    "cohorts",
+    "subjects",
+    "sessions",
+    "time_slots",
+    "navigation_graph",
+    "baseline_assignments"
+  ],
+  "title": "CampusDataset",
+  "type": "object"
+}

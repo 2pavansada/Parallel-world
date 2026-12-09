@@ -17,7 +17,8 @@
 
 ## 2. Database Conventions
 
-- Primary keys shall use TEXT identifiers.
+- Campus, scenario, world, assignment and solution records use globally unique TEXT identifiers.
+- Departments, buildings, rooms, faculty, cohorts, sessions and time slots use composite primary keys (campus_id, id). Their references use the same campus_id and target identifier. Subject codes, floor numbers and navigation node IDs are scoped to their campus or building as appropriate.
 - Foreign keys shall maintain referential integrity.
 - Timestamps shall use ISO-8601 format.
 - Boolean values shall use INTEGER values 0 and 1.
@@ -39,13 +40,13 @@
 | layout_json | TEXT | Validated JSON |
 | created_at | TEXT | Not null |
 
-Purpose: Stores campus identity, generation configuration and navigation geometry.
+Purpose: Stores campus identity and generation configuration. layout_json includes floor corridors and the navigation graph. The subject catalog may be stored as validated subjects_json scoped to the campus.
 
 ### 3.2 departments
 
 | Column | Type | Constraint |
 |---|---|---|
-| id | TEXT | Primary key |
+| id | TEXT | Campus-local identifier |
 | campus_id | TEXT | Foreign key → campuses.id |
 | code | TEXT | Not null |
 | name | TEXT | Not null |
@@ -56,7 +57,7 @@ Unique constraint: campus_id and code.
 
 | Column | Type | Constraint |
 |---|---|---|
-| id | TEXT | Primary key |
+| id | TEXT | Campus-local identifier |
 | campus_id | TEXT | Foreign key → campuses.id |
 | department_id | TEXT | Foreign key → departments.id |
 | name | TEXT | Not null |
@@ -77,14 +78,15 @@ Purpose: Stores procedural building configuration.
 
 | Column | Type | Constraint |
 |---|---|---|
-| id | TEXT | Primary key |
+| id | TEXT | Campus-local identifier |
+| campus_id | TEXT | Foreign key → campuses.id |
 | building_id | TEXT | Foreign key → buildings.id |
 | room_code | TEXT | Not null |
 | floor_number | INTEGER | Greater than zero |
 | room_type | TEXT | Lecture, lab or seminar |
 | capacity | INTEGER | Greater than zero |
 | geometry_json | TEXT | Validated JSON |
-| door_node_id | TEXT | Nullable |
+| door_node_id | TEXT | Required navigation door reference within the campus layout |
 
 Purpose: Stores room capacities, geometry and navigation references.
 
@@ -92,7 +94,8 @@ Purpose: Stores room capacities, geometry and navigation references.
 
 | Column | Type | Constraint |
 |---|---|---|
-| id | TEXT | Primary key |
+| id | TEXT | Campus-local identifier |
+| campus_id | TEXT | Foreign key → campuses.id |
 | department_id | TEXT | Foreign key → departments.id |
 | name | TEXT | Not null |
 | qualifications_json | TEXT | Validated JSON |
@@ -105,7 +108,8 @@ Purpose: Stores synthetic faculty information and scheduling constraints.
 
 | Column | Type | Constraint |
 |---|---|---|
-| id | TEXT | Primary key |
+| id | TEXT | Campus-local identifier |
+| campus_id | TEXT | Foreign key → campuses.id |
 | department_id | TEXT | Foreign key → departments.id |
 | home_building_id | TEXT | Foreign key → buildings.id |
 | name | TEXT | Not null |
@@ -120,7 +124,7 @@ The total student count across all cohorts must equal 1,000.
 
 | Column | Type | Constraint |
 |---|---|---|
-| id | TEXT | Primary key |
+| id | TEXT | Campus-local identifier |
 | campus_id | TEXT | Foreign key → campuses.id |
 | cohort_id | TEXT | Foreign key → cohorts.id |
 | faculty_id | TEXT | Foreign key → faculty.id |
@@ -138,7 +142,7 @@ Every session represents one required occurrence within the weekly timetable.
 
 | Column | Type | Constraint |
 |---|---|---|
-| id | TEXT | Primary key |
+| id | TEXT | Campus-local identifier |
 | campus_id | TEXT | Foreign key → campuses.id |
 | day | TEXT | Monday to Friday |
 | period | INTEGER | Between 1 and 6 |
@@ -154,7 +158,7 @@ Unique constraint: campus_id, day and period.
 | id | TEXT | Primary key |
 | campus_id | TEXT | Foreign key → campuses.id |
 | name | TEXT | Not null |
-| original_statement | TEXT | Not null |
+| original_statement | TEXT | Nullable for structured input |
 | events_json | TEXT | Validated JSON |
 | status | TEXT | Draft, confirmed or simulated |
 | created_at | TEXT | Not null |
@@ -172,12 +176,14 @@ Supported events include room closure, floor closure, building closure, faculty 
 | scenario_id | TEXT | Foreign key → scenarios.id, nullable |
 | parent_world_id | TEXT | Foreign key → worlds.id, nullable |
 | world_type | TEXT | Current, problem or optimized |
-| state_json | TEXT | Validated JSON |
+| state_json | TEXT | Validated events, resource effects, affected and unresolved session IDs |
 | conflicts_json | TEXT | Validated JSON |
 | metrics_json | TEXT | Validated JSON |
 | created_at | TEXT | Not null |
 
 Purpose: Stores independent world snapshots.
+
+Persist one Problem World per confirmed immutable scenario. Enforce uniqueness in the database so concurrent requests can reuse it. Assignment rows own reservations and are used to reconstruct the full World response.
 
 Current World:
 
@@ -200,10 +206,11 @@ Optimized World:
 |---|---|---|
 | id | TEXT | Primary key |
 | world_id | TEXT | Foreign key → worlds.id |
-| session_id | TEXT | Foreign key → sessions.id |
-| room_id | TEXT | Foreign key → rooms.id, nullable |
-| faculty_id | TEXT | Foreign key → faculty.id, nullable |
-| slot_id | TEXT | Foreign key → time_slots.id, nullable |
+| campus_id | TEXT | Must match the world's campus |
+| session_id | TEXT | Campus-scoped foreign key → sessions |
+| room_id | TEXT | Campus-scoped foreign key → rooms, nullable |
+| faculty_id | TEXT | Campus-scoped foreign key → faculty, nullable |
+| slot_id | TEXT | Campus-scoped foreign key → starting time slot, nullable |
 | status | TEXT | Scheduled or unscheduled |
 
 Unique constraint: world_id and session_id.
@@ -230,7 +237,9 @@ The independent verifier must validate every occupied period of multi-period ses
 | solver_seed | INTEGER | Nullable |
 | hard_violations | INTEGER | Nullable |
 | unscheduled_sessions | INTEGER | Nullable |
-| verified | INTEGER | Default 0 |
+| verified | INTEGER | Nullable if no candidate was evaluated |
+| unresolved_session_ids_json | TEXT | Validated JSON, nullable if no candidate was evaluated |
+| original_solver_status | TEXT | Nullable, used for fallback diagnostics |
 | metrics_json | TEXT | Validated JSON |
 | violations_json | TEXT | Validated JSON |
 | created_at | TEXT | Not null |
@@ -242,6 +251,8 @@ Solver status must distinguish optimal, feasible, infeasible, unknown, invalid m
 Complete recovery requires zero hard violations and zero unscheduled sessions.
 
 Partial recovery must explicitly identify unresolved sessions.
+
+Unavailable outcomes are persisted with no Optimized World, including the all-unscheduled case.
 
 ## 4. Relationships
 
