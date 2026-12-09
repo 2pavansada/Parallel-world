@@ -10,7 +10,8 @@ from shared.models import (
 
 
 class Intelligence(Protocol):
-    optimization_available: bool
+    @property
+    def optimization_available(self) -> bool: ...
 
     def generate(self, config: CampusGenerationConfig) -> tuple[CampusDataset, World]: ...
 

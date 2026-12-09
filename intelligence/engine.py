@@ -1,21 +1,29 @@
-"""Phase 3A adapter for the backend intelligence protocol."""
+"""Offline campus adapter for the backend intelligence protocol."""
 
 from datetime import UTC, datetime
+from importlib import import_module
 from uuid import uuid4
 
 from shared.models import (
-    CampusDataset, CampusGenerationConfig, ConflictCategory, OptimizationSolution,
+    CampusDataset, CampusGenerationConfig, OptimizationSolution,
     OptimizationStrategy, VerificationResult, World, WorldType,
 )
 from shared.api_models import ParseScenarioResponse
 from intelligence.campus import generate_campus
+from intelligence.optimization import optimize, verify_assignments
 from intelligence.parser import parse_statement
 from intelligence.schedule import compute_metrics, detect_conflicts
 from intelligence.simulation import simulate
 
 
 class CampusIntelligence:
-    optimization_available = False
+    @property
+    def optimization_available(self) -> bool:
+        try:
+            import_module("ortools.sat.python.cp_model")
+        except (ImportError, OSError):
+            return False
+        return True
 
     def generate(self, config: CampusGenerationConfig) -> tuple[CampusDataset, World]:
         campus = generate_campus(config)
@@ -40,16 +48,10 @@ class CampusIntelligence:
     def verify(self, dataset: CampusDataset, world: World) -> VerificationResult:
         # Rebuild findings from actual reservations rather than relying on stored metrics.
         world.validate_against_campus(dataset)
-        findings = detect_conflicts(dataset, world.assignments, world.resource_effects)
-        hard = tuple(item for item in findings if item.category == ConflictCategory.HARD_VIOLATION)
-        unresolved = world.unresolved_session_ids
-        return VerificationResult(
-            passed=not hard, hard_violations=len(hard), violations=hard,
-            unscheduled_sessions=len(unresolved), unresolved_session_ids=unresolved,
-        )
+        return verify_assignments(dataset, world, world.assignments)
 
     def optimize(
         self, dataset: CampusDataset, problem: World, strategy: OptimizationStrategy,
         time_limit_seconds: int,
     ) -> OptimizationSolution:
-        raise NotImplementedError("Optimization is planned for Phase 3B")
+        return optimize(dataset, problem, strategy, time_limit_seconds)

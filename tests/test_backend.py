@@ -373,12 +373,6 @@ def test_default_api_runs_real_intelligence_and_persists_worlds(config):
         timetable = await client.get(f'/api/worlds/{problem["id"]}/timetable')
         assert timetable.status_code == 200, timetable.text
         assert len(timetable.json()["rows"]) == 240
-        unavailable = await client.post("/api/jobs/optimize", json={
-            "scenario_id": scenario_id, "problem_world_id": problem["id"],
-        })
-        assert unavailable.status_code == 503
-        assert unavailable.json()["error"]["code"] == "OPTIMIZATION_UNAVAILABLE"
-
     request_session(app, exercise)
 
     async def after_restart(client):
@@ -388,3 +382,71 @@ def test_default_api_runs_real_intelligence_and_persists_worlds(config):
         assert comparison.json()["optimized_world_id"] is None
 
     request_session(create_default_app(config), after_restart)
+
+
+@pytest.mark.parametrize("solver_available", [False, True])
+def test_default_api_optimization(config, solver_available, monkeypatch):
+    import intelligence.engine as engine_module
+
+    if solver_available:
+        pytest.importorskip("ortools.sat.python.cp_model")
+    else:
+        def missing_solver(name):
+            raise ModuleNotFoundError(name)
+
+        monkeypatch.setattr(engine_module, "import_module", missing_solver)
+
+    outcome = {}
+
+    async def exercise(client):
+        generated = await client.post("/api/campus/generate", json={})
+        assert generated.status_code == 201
+        campus_id = generated.json()["campus_id"]
+        parsed = await client.post("/api/scenarios/parse", json={
+            "campus_id": campus_id, "statement": "Close room A-101 on Monday during periods 1 to 3.",
+        })
+        assert parsed.status_code == 200
+        confirmed = await client.post("/api/scenarios", json={
+            "campus_id": campus_id, "name": "Room closure", "events": parsed.json()["events"],
+        })
+        assert confirmed.status_code == 201
+        scenario_id = confirmed.json()["scenario_id"]
+        simulated = await client.post(f"/api/scenarios/{scenario_id}/simulate", json={})
+        assert simulated.status_code == 201
+        problem = simulated.json()
+        assert problem["metrics"]["scheduled_sessions"] == 239
+        body = {"scenario_id": scenario_id, "problem_world_id": problem["id"], "time_limit_seconds": 5}
+        for strategy in ("minimize_walking", "balance_utilization"):
+            unsupported = await client.post("/api/jobs/optimize", json={**body, "strategy": strategy})
+            assert unsupported.status_code == 400
+            assert unsupported.json()["error"]["code"] == "UNSUPPORTED_STRATEGY"
+        posted = await client.post("/api/jobs/optimize", json=body)
+        if not solver_available:
+            assert posted.status_code == 503
+            assert posted.json()["error"]["code"] == "OPTIMIZATION_UNAVAILABLE"
+            return
+        job = await poll(client, posted)
+        assert job["status"] == "completed", job
+        solution_id = job["solution_id"]
+        stored = await client.get(f"/api/solutions/{solution_id}")
+        assert stored.status_code == 200
+        solution = stored.json()
+        assert solution["verification"]["passed"] and solution["recovery_status"] == "complete"
+        optimized = solution["optimized_world"]
+        assert optimized["affected_session_ids"] == problem["affected_session_ids"]
+        assert optimized["metrics"]["scheduled_sessions"] == 240
+        timetable = await client.get(f'/api/worlds/{optimized["id"]}/timetable')
+        assert timetable.status_code == 200 and len(timetable.json()["rows"]) == 240
+        compared = await client.get(f"/api/scenarios/{scenario_id}/comparison")
+        assert compared.status_code == 200 and compared.json()["verification_status"] == "complete"
+        outcome.update(solution_id=solution_id, scenario_id=scenario_id, solution=solution)
+
+    request_session(create_default_app(config), exercise)
+    if solver_available:
+        async def after_restart(client):
+            stored = await client.get(f'/api/solutions/{outcome["solution_id"]}')
+            assert stored.status_code == 200 and stored.json() == outcome["solution"]
+            compared = await client.get(f'/api/scenarios/{outcome["scenario_id"]}/comparison')
+            assert compared.json()["solution_id"] == outcome["solution_id"]
+
+        request_session(create_default_app(config), after_restart)

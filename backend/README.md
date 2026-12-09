@@ -14,7 +14,7 @@ SQLite initializes during app startup and enforces foreign keys on every connect
 
 ## Intelligence and jobs
 
-The default app uses the real offline Phase 3A campus adapter. Pass another implementation of `backend.intelligence.Intelligence` to `create_app(settings, intelligence)` for tests or future adapters. The port accepts shared models for generation, parsing, simulation, optimization, and independent verification. Use globally unique persistence IDs for campuses, worlds, and solutions. The backend calls independent verification before publishing a generated baseline or a usable Optimized World. The default adapter returns a structured `503 OPTIMIZATION_UNAVAILABLE` for valid optimization requests. An app created without any adapter returns `503 INTELLIGENCE_UNAVAILABLE` for operations requiring computation. Persisted worlds and results remain readable.
+The default app uses the offline campus adapter and enables CP-SAT recovery when the project's `optimization` extra is installed. Pass another implementation of `backend.intelligence.Intelligence` to `create_app(settings, intelligence)` for tests or future adapters. The port accepts shared models for generation, parsing, simulation, optimization, and independent verification. Use globally unique persistence IDs for campuses, worlds, and solutions. The backend calls independent verification before publishing a generated baseline or a usable Optimized World. If the solver cannot be imported, supported optimization requests return `503 OPTIMIZATION_UNAVAILABLE`. An app created without any adapter returns `503 INTELLIGENCE_UNAVAILABLE` for operations requiring computation. Persisted worlds and results remain readable.
 
 Run one Uvicorn worker for this MVP. Optimization has one background thread and a bounded queue. The backend saves the solution before publishing the completed job state. Infeasibility can complete with an unavailable solution. Execution errors produce failed jobs. Polling records are process-local and may expire from the bounded history. They are lost on restart, while committed solutions remain queryable. The intelligence engine must honor the requested solver time limit. Graceful shutdown waits for submitted work.
 
@@ -27,4 +27,4 @@ python -B -m shared.export_schemas --check
 python -B -m pytest -q -p no:cacheprovider
 ```
 
-HTTP tests use HTTPX's ASGI transport against the application and isolated SQLite files. One workflow uses the real Phase 3A adapter. Job lifecycle and solution persistence tests inject `IllustrativeEngine`.
+HTTP tests use HTTPX's ASGI transport against the application and isolated SQLite files. The end-to-end recovery test runs the real default adapter and checks persisted results after restart. The isolated job lifecycle tests inject `IllustrativeEngine`. Install the `optimization` extra before running the tests to exercise the real solver cases.

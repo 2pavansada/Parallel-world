@@ -17,4 +17,10 @@ Join multiple complete statements with semicolons. A named day without periods m
 
 Simulation derives effective restrictions per resource and slot. A closure takes precedence over capacity limits, and the lowest cap wins when several apply. The Problem World releases the complete reservation of any affected session, including a lab affected during its second period. It retains historical findings alongside active findings. Utilization uses distinct occupied available room-periods. Walking distance remains unavailable in this phase.
 
-Phase 3B will implement optimization. Until then, the default API returns `503 OPTIMIZATION_UNAVAILABLE` before queuing optimization work.
+## Phase 3B recovery
+
+Install the project's `optimization` extra to enable the pinned OR-Tools CP-SAT solver. The engine runs locally. Only `minimize_disruption` is enabled. The API returns `503 OPTIMIZATION_UNAVAILABLE` if the solver cannot be imported.
+
+The optimizer first tries to recover affected sessions while fixing original unaffected assignments. If that fails to recover every session, it expands to all sessions within the remaining time. At each eligible session and start slot, the model selects a room and an instructor separately. It enforces occupancy over every period and the faculty daily-period limits. Integer objective weights make recovering one session outweigh every possible assignment change, and preserving one unaffected session outweigh all room, start-slot, and instructor changes.
+
+The verifier rebuilds conflicts and occupancy from returned assignments before a solution is exposed. A complete solution schedules every session and a partial solution schedules at least one session with zero hard violations. A proof from the unrestricted model can establish infeasibility. Budget exhaustion can return unknown or a verified incumbent. If search returns no incumbent and time remains, the deterministic fallback can preserve independently verified surviving bookings and labels that result heuristic. Runtime includes engine search and verification. SQLite persistence and the backend's final verification are outside the engine timing.
