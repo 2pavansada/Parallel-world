@@ -100,6 +100,8 @@ class BackendService:
         if body.strategy != OptimizationStrategy.MINIMIZE_DISRUPTION:
             raise ServiceError(400, "UNSUPPORTED_STRATEGY", "Only minimize_disruption is enabled.")
         engine = self._engine()
+        if not engine.optimization_available:
+            raise ServiceError(503, "OPTIMIZATION_UNAVAILABLE", "Optimization is not available in this phase.")
         dataset = self.repository.campus(problem.campus_id)
 
         def persist_result() -> str:

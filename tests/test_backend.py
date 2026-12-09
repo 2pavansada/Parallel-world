@@ -14,7 +14,7 @@ import pytest
 from backend.config import Settings
 from backend.database import Repository
 from backend.jobs import Jobs
-from backend.main import create_app
+from backend.main import create_app, create_default_app
 from shared.models import (
     CampusDataset, CampusGenerationConfig, JobStatus, OptimizationSolution, Scenario,
     VerificationResult, World,
@@ -23,6 +23,8 @@ from shared.models import (
 
 class IllustrativeEngine:
     """Explicit test double backed by the approved illustrative fixtures."""
+
+    optimization_available = True
 
     def __init__(self, sample):
         self.sample = sample
@@ -332,3 +334,57 @@ def test_openapi_matches_registered_routes(config):
     assert DEFAULT_OUTPUT.with_name("api-contract.json").read_text(encoding="utf-8") == schema_text(schema)
     response = schema["paths"]["/api/campus/generate"]["post"]["responses"]
     assert response["503"]["content"]["application/json"]["schema"]["$ref"].endswith("/ErrorResponse")
+
+
+def test_default_api_runs_real_intelligence_and_persists_worlds(config):
+    app = create_default_app(config)
+    scenario_ids = []
+
+    async def exercise(client):
+        generated = await client.post("/api/campus/generate", json={})
+        assert generated.status_code == 201, generated.text
+        campus_id = generated.json()["campus_id"]
+        campus_url = f"/api/campus/{campus_id}"
+        summary = (await client.get(campus_url + "/summary")).json()
+        assert (summary["room_count"], summary["student_count"], summary["session_count"]) == (80, 1000, 240)
+        layout = (await client.get(campus_url + "/layout")).json()
+        assert len(layout["navigation_graph"]["nodes"]) == 188
+        current = (await client.get(campus_url + "/current")).json()
+        assert current["metrics"]["scheduled_sessions"] == 240
+        parsed = await client.post("/api/scenarios/parse", json={
+            "campus_id": campus_id, "statement": "Close floor 2 of building B on Tuesday and Wednesday.",
+        })
+        assert parsed.status_code == 200, parsed.text
+        assert parsed.json()["status"] == "parsed"
+        confirmed = await client.post("/api/scenarios", json={
+            "campus_id": campus_id, "name": "Floor closure", "events": parsed.json()["events"],
+        })
+        assert confirmed.status_code == 201, confirmed.text
+        scenario_id = confirmed.json()["scenario_id"]
+        scenario_ids.append(scenario_id)
+        url = f"/api/scenarios/{scenario_id}/simulate"
+        result = await client.post(url, json={})
+        assert result.status_code == 201, result.text
+        problem = result.json()
+        assert problem["affected_session_ids"]
+        assert problem["affected_session_ids"] == problem["unresolved_session_ids"]
+        assert (await client.post(url, json={})).json() == problem
+        assert (await client.get(campus_url + "/current")).json() == current
+        timetable = await client.get(f'/api/worlds/{problem["id"]}/timetable')
+        assert timetable.status_code == 200, timetable.text
+        assert len(timetable.json()["rows"]) == 240
+        unavailable = await client.post("/api/jobs/optimize", json={
+            "scenario_id": scenario_id, "problem_world_id": problem["id"],
+        })
+        assert unavailable.status_code == 503
+        assert unavailable.json()["error"]["code"] == "OPTIMIZATION_UNAVAILABLE"
+
+    request_session(app, exercise)
+
+    async def after_restart(client):
+        comparison = await client.get(f"/api/scenarios/{scenario_ids[0]}/comparison")
+        assert comparison.status_code == 200
+        assert comparison.json()["problem_metrics"]["affected_sessions"] > 0
+        assert comparison.json()["optimized_world_id"] is None
+
+    request_session(create_default_app(config), after_restart)

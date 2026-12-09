@@ -9,7 +9,7 @@ backend = ["fastapi>=0.143.2,<1", "uvicorn>=0.54,<1"]
 test = ["pytest>=8.3.3,<10", "httpx>=0.28,<1"]
 
 [tool.setuptools.packages.find]
-include = ["shared*", "backend*"]
+include = ["shared*", "backend*", "intelligence*"]
 
 [tool.setuptools.package-data]
 shared = ["campus-schema.json", "api-contract.json", "fixtures/*.json"]

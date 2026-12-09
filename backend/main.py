@@ -14,6 +14,7 @@ from backend.errors import ServiceError
 from backend.intelligence import Intelligence
 from backend.jobs import Jobs
 from backend.service import BackendService
+from intelligence.engine import CampusIntelligence
 from shared import api_models as api
 from shared.models import Identifier
 
@@ -140,4 +141,8 @@ def create_app(settings: Settings | None = None, intelligence: Intelligence | No
     return app
 
 
-app = create_app()
+def create_default_app(settings: Settings | None = None) -> FastAPI:
+    return create_app(settings, intelligence=CampusIntelligence())
+
+
+app = create_default_app()

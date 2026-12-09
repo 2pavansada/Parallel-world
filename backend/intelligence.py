@@ -10,6 +10,8 @@ from shared.models import (
 
 
 class Intelligence(Protocol):
+    optimization_available: bool
+
     def generate(self, config: CampusGenerationConfig) -> tuple[CampusDataset, World]: ...
 
     def parse(self, dataset: CampusDataset, statement: str) -> ParseScenarioResponse: ...
