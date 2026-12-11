@@ -14,6 +14,7 @@ from backend.database import Repository
 from backend.errors import ServiceError
 from backend.intelligence import Intelligence
 from backend.jobs import Jobs
+from backend.reporting import router as reports_router
 from backend.service import BackendService
 from intelligence.engine import CampusIntelligence
 from shared import api_models as api
@@ -147,6 +148,7 @@ def create_app(settings: Settings | None = None, intelligence: Intelligence | No
         return service(request).movement(world_id, query)
 
     app.include_router(builder_router)
+    app.include_router(reports_router)
     return app
 
 

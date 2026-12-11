@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Activity, ArrowRight, ArrowUpRight, Box, Building2, CalendarDays, Maximize2, Minimize2, PanelLeftClose, PanelLeftOpen,
+  FileText, Activity, ArrowRight, ArrowUpRight, Box, Building2, CalendarDays, Maximize2, Minimize2, PanelLeftClose, PanelLeftOpen,
   ChevronDown, ChevronRight, CircleAlert, Crosshair, GitCompareArrows, Layers3, LoaderCircle,
   Map, Route, ScanLine, SlidersHorizontal, Users, Workflow,
 } from 'lucide-react';
@@ -10,17 +10,19 @@ import { ScenarioStudio } from './ScenarioStudio';
 import { TimetableView } from './TimetableView';
 import { CampusBuilder } from './CampusBuilder';
 import { builder, type Config, type SavedCampus } from './builder';
+import { ReportCenter } from './ReportCenter';
 import { ResourceAnalytics } from './ResourceAnalytics';
 import { Comparison } from './Comparison';
 import { availabilityLabel, campusAvailability } from './restrictions';
 import { MovementExplorer } from './MovementExplorer';
 import type { MovementOverlay } from './movement';
 
-type Page = 'twin' | 'scenarios' | 'timetable' | 'comparison' | 'movement' | 'resources' | 'builder';
+type Page = 'twin' | 'scenarios' | 'timetable' | 'comparison' | 'movement' | 'resources' | 'builder' | 'reports';
 type WorldKey = 'current' | 'problem' | 'optimized';
 const navigation = [
   { id: 'twin', label: 'Digital twin', icon: Box },
   { id: 'movement', label: 'Movement Explorer', icon: Route },
+  { id: 'reports', label: 'Report Center', icon: FileText },
   { id: 'builder', label: 'Campus Builder', icon: Building2 },
   { id: 'resources', label: 'Resource Analytics', icon: Building2 },
   { id: 'scenarios', label: 'Scenarios', icon: Workflow },
@@ -295,10 +297,11 @@ export function App() {
       <main className="content">
         <div className="page-heading">
           <div><span className="eyebrow"><ScanLine size={15} /> CAMPUS OPERATIONS</span>
-            <h1>{page === 'twin' ? 'Campus digital twin' : page === 'scenarios' ? 'Disruption scenarios' : page === 'timetable' ? 'Campus timetable' : page === 'movement' ? 'Movement Explorer' : page === 'resources' ? 'Resource Analytics' : page === 'builder' ? 'Campus Builder' : 'World comparison'}</h1>
+            <h1>{page === 'twin' ? 'Campus digital twin' : page === 'scenarios' ? 'Disruption scenarios' : page === 'timetable' ? 'Campus timetable' : page === 'movement' ? 'Movement Explorer' : page === 'resources' ? 'Resource Analytics' : page === 'builder' ? 'Campus Builder' : page === 'reports' ? 'Report Center' : 'World comparison'}</h1>
             <p>{page === 'twin' ? 'Inspect campus resources and trace the impact of operational disruptions.' :
               page === 'scenarios' ? 'Define a disruption, review its scope, and simulate its impact.' :
               page === 'timetable' ? 'Inspect the session assignments for the selected world.' :
+              page === 'reports' ? 'Review and export reports from saved campus data.' :
               page === 'builder' ? 'Configure campus geometry and academics, then generate a verified timetable.' :
               page === 'resources' ? 'Explore weekly room occupancy and seat efficiency for the selected world.' :
               page === 'movement' ? 'Explore timetable-based cohort routes across the campus.' : 'Review baseline, disruption, and recovery outcomes from the engine.'}</p>
@@ -308,7 +311,7 @@ export function App() {
 
         {notice && <div className="notice" role="alert"><CircleAlert size={17} /><span>{notice}</span>{!summary && <button className="secondary" onClick={() => void connect(false)}>Reconnect</button>}</div>}
         {activity && <div className="activity" role="status"><LoaderCircle size={15} />{activity}</div>}
-        {page !== 'builder' && <><div className="worlds" aria-label="World view">
+        {page !== 'builder' && page !== 'reports' && <><div className="worlds" aria-label="World view">
           {worlds.map(({ key, label }) => <button key={key} aria-pressed={active === key} disabled={key !== 'current' && !(key === 'problem' ? problem : optimized)}
             className={`world ${key}${active === key ? ' active' : ''}`} onClick={() => setActive(key)}>
             {label}{active === key && <i />}{key === 'optimized' && solution?.recovery_status === 'unavailable' && <small>Unavailable</small>}
@@ -405,6 +408,7 @@ export function App() {
           onParse={() => void parse()} onSimulate={() => void simulate()} onOptimize={() => void optimize()} />}
         {page === 'timetable' && <TimetableView key={activeWorldId} table={table?.world_id === activeWorldId ? table : undefined}
           world={snapshot} error={tableError} />}
+        {page === 'reports' && <ReportCenter campusId={summary?.campus_id} campuses={campuses} />}
         {page === 'builder' && <CampusBuilder activate={activateCampus} />}
         {page === 'resources' && <ResourceAnalytics layout={layout} world={snapshot} />}
         {page === 'comparison' && <Comparison current={current} problem={problem} solution={solution} strategy={strategy} busy={busy} onOptimize={() => void optimize()} />}

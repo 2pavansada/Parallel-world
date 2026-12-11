@@ -586,6 +586,52 @@
         "title": "CapacityReduction",
         "type": "object"
       },
+      "Cohort": {
+        "additionalProperties": false,
+        "properties": {
+          "academic_year": {
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Academic Year",
+            "type": "integer"
+          },
+          "department_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Department Id",
+            "type": "string"
+          },
+          "home_building_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Home Building Id",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "student_count": {
+            "exclusiveMinimum": 0.0,
+            "title": "Student Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "department_id",
+          "home_building_id",
+          "name",
+          "academic_year",
+          "student_count"
+        ],
+        "title": "Cohort",
+        "type": "object"
+      },
       "CohortInput": {
         "additionalProperties": false,
         "properties": {
@@ -861,6 +907,33 @@
         "title": "CoordinateSystem",
         "type": "object"
       },
+      "Department": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Code",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "title": "Department",
+        "type": "object"
+      },
       "DepartmentInput": {
         "additionalProperties": false,
         "properties": {
@@ -929,6 +1002,58 @@
           "error"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "Faculty": {
+        "additionalProperties": false,
+        "properties": {
+          "available_slot_ids": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            "title": "Available Slot Ids",
+            "type": "array"
+          },
+          "department_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Department Id",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "max_daily_periods": {
+            "default": 5,
+            "maximum": 6.0,
+            "minimum": 1.0,
+            "title": "Max Daily Periods",
+            "type": "integer"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "qualifications": {
+            "items": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "type": "string"
+            },
+            "title": "Qualifications",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "department_id",
+          "name",
+          "qualifications",
+          "available_slot_ids"
+        ],
+        "title": "Faculty",
         "type": "object"
       },
       "FacultyAbsence": {
@@ -1949,6 +2074,176 @@
         "title": "ReferenceImage",
         "type": "object"
       },
+      "ReportHistory": {
+        "additionalProperties": false,
+        "properties": {
+          "campus_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "cohorts": {
+            "items": {
+              "$ref": "#/components/schemas/Cohort"
+            },
+            "title": "Cohorts",
+            "type": "array"
+          },
+          "departments": {
+            "items": {
+              "$ref": "#/components/schemas/Department"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
+          "faculty": {
+            "items": {
+              "$ref": "#/components/schemas/Faculty"
+            },
+            "title": "Faculty",
+            "type": "array"
+          },
+          "institution": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Institution"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ReportScenario"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          }
+        },
+        "required": [
+          "campus_id",
+          "institution",
+          "departments",
+          "cohorts",
+          "faculty",
+          "scenarios"
+        ],
+        "title": "ReportHistory",
+        "type": "object"
+      },
+      "ReportRun": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "recovery": {
+            "$ref": "#/components/schemas/RecoveryStatus"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/OptimizationStrategy"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "strategy",
+          "recovery"
+        ],
+        "title": "ReportRun",
+        "type": "object"
+      },
+      "ReportScenario": {
+        "additionalProperties": false,
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/ReportRun"
+            },
+            "title": "Runs",
+            "type": "array"
+          },
+          "simulated": {
+            "title": "Simulated",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "simulated",
+          "runs"
+        ],
+        "title": "ReportScenario",
+        "type": "object"
+      },
+      "ReportSnapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "current": {
+            "$ref": "#/components/schemas/World"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/World"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scenario": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Scenario"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "solution": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OptimizationSolution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "current"
+        ],
+        "title": "ReportSnapshot",
+        "type": "object"
+      },
       "Requirement": {
         "additionalProperties": false,
         "properties": {
@@ -2402,6 +2697,99 @@
         ],
         "title": "SavedCampus",
         "type": "object"
+      },
+      "Scenario": {
+        "additionalProperties": false,
+        "properties": {
+          "campus_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "discriminator": {
+                "mapping": {
+                  "building_closure": "#/components/schemas/BuildingClosure",
+                  "capacity_reduction": "#/components/schemas/CapacityReduction",
+                  "faculty_absence": "#/components/schemas/FacultyAbsence",
+                  "floor_closure": "#/components/schemas/FloorClosure",
+                  "room_closure": "#/components/schemas/RoomClosure"
+                },
+                "propertyName": "type"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/RoomClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/FloorClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/BuildingClosure"
+                },
+                {
+                  "$ref": "#/components/schemas/FacultyAbsence"
+                },
+                {
+                  "$ref": "#/components/schemas/CapacityReduction"
+                }
+              ]
+            },
+            "minItems": 1,
+            "title": "Events",
+            "type": "array"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "original_statement": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Statement"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ScenarioStatus"
+          }
+        },
+        "required": [
+          "id",
+          "campus_id",
+          "name",
+          "events",
+          "status",
+          "created_at"
+        ],
+        "title": "Scenario",
+        "type": "object"
+      },
+      "ScenarioStatus": {
+        "enum": [
+          "draft",
+          "confirmed",
+          "simulated"
+        ],
+        "title": "ScenarioStatus",
+        "type": "string"
       },
       "ScheduledAssignment": {
         "additionalProperties": false,
@@ -4311,6 +4699,226 @@
           }
         },
         "summary": "Campus Layout"
+      }
+    },
+    "/api/campus/{campus_id}/reports/history": {
+      "get": {
+        "operationId": "history_api_campus__campus_id__reports_history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campus_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Campus Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportHistory"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "History",
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/campus/{campus_id}/reports/snapshot": {
+      "get": {
+        "operationId": "snapshot_api_campus__campus_id__reports_snapshot_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campus_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Campus Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scenario_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Scenario Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "solution_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Solution Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportSnapshot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Snapshot",
+        "tags": [
+          "Reports"
+        ]
       }
     },
     "/api/campus/{campus_id}/summary": {

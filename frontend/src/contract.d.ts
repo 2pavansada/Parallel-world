@@ -193,6 +193,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campus/{campus_id}/reports/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** History */
+        get: operations["history_api_campus__campus_id__reports_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/campus/{campus_id}/reports/snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Snapshot */
+        get: operations["snapshot_api_campus__campus_id__reports_snapshot_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campus/{campus_id}/summary": {
         parameters: {
             query?: never;
@@ -582,6 +616,21 @@ export interface components {
              */
             type: "capacity_reduction";
         };
+        /** Cohort */
+        Cohort: {
+            /** Academic Year */
+            academic_year: number;
+            /** Department Id */
+            department_id: string;
+            /** Home Building Id */
+            home_building_id: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Student Count */
+            student_count: number;
+        };
         /** CohortInput */
         CohortInput: {
             /** Code */
@@ -692,6 +741,15 @@ export interface components {
              */
             units: "meters";
         };
+        /** Department */
+        Department: {
+            /** Code */
+            code: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+        };
         /** DepartmentInput */
         DepartmentInput: {
             /** Code */
@@ -715,6 +773,24 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorDetail"];
+        };
+        /** Faculty */
+        Faculty: {
+            /** Available Slot Ids */
+            available_slot_ids: string[];
+            /** Department Id */
+            department_id: string;
+            /** Id */
+            id: string;
+            /**
+             * Max Daily Periods
+             * @default 5
+             */
+            max_daily_periods: number;
+            /** Name */
+            name: string;
+            /** Qualifications */
+            qualifications: string[];
         };
         /** FacultyAbsence */
         FacultyAbsence: {
@@ -1038,6 +1114,56 @@ export interface components {
             /** Id */
             id: string;
         };
+        /** ReportHistory */
+        ReportHistory: {
+            /** Campus Id */
+            campus_id: string;
+            /** Cohorts */
+            cohorts: components["schemas"]["Cohort"][];
+            /** Departments */
+            departments: components["schemas"]["Department"][];
+            /** Faculty */
+            faculty: components["schemas"]["Faculty"][];
+            /** Institution */
+            institution: string | null;
+            /** Scenarios */
+            scenarios: components["schemas"]["ReportScenario"][];
+        };
+        /** ReportRun */
+        ReportRun: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            recovery: components["schemas"]["RecoveryStatus"];
+            strategy: components["schemas"]["OptimizationStrategy"];
+        };
+        /** ReportScenario */
+        ReportScenario: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Runs */
+            runs: components["schemas"]["ReportRun"][];
+            /** Simulated */
+            simulated: boolean;
+        };
+        /** ReportSnapshot */
+        ReportSnapshot: {
+            current: components["schemas"]["World"];
+            problem?: components["schemas"]["World"] | null;
+            scenario?: components["schemas"]["Scenario"] | null;
+            solution?: components["schemas"]["OptimizationSolution"] | null;
+        };
         /** Requirement */
         Requirement: {
             /** Code */
@@ -1182,6 +1308,30 @@ export interface components {
             /** Name */
             name: string;
         };
+        /** Scenario */
+        Scenario: {
+            /** Campus Id */
+            campus_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Events */
+            events: (components["schemas"]["RoomClosure"] | components["schemas"]["FloorClosure"] | components["schemas"]["BuildingClosure"] | components["schemas"]["FacultyAbsence"] | components["schemas"]["CapacityReduction"])[];
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Original Statement */
+            original_statement?: string | null;
+            status: components["schemas"]["ScenarioStatus"];
+        };
+        /**
+         * ScenarioStatus
+         * @enum {string}
+         */
+        ScenarioStatus: "draft" | "confirmed" | "simulated";
         /** ScheduledAssignment */
         ScheduledAssignment: {
             /** Faculty Id */
@@ -2349,6 +2499,161 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampusLayoutResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    history_api_campus__campus_id__reports_history_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campus_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportHistory"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    snapshot_api_campus__campus_id__reports_snapshot_get: {
+        parameters: {
+            query?: {
+                scenario_id?: string | null;
+                solution_id?: string | null;
+            };
+            header?: never;
+            path: {
+                campus_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportSnapshot"];
                 };
             };
             /** @description Bad Request */
