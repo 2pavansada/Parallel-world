@@ -1688,6 +1688,69 @@
         "title": "ResourceEffect",
         "type": "object"
       },
+      "ResourceMetrics": {
+        "additionalProperties": false,
+        "properties": {
+          "available_room_periods": {
+            "minimum": 0.0,
+            "title": "Available Room Periods",
+            "type": "integer"
+          },
+          "occupied_room_periods": {
+            "minimum": 0.0,
+            "title": "Occupied Room Periods",
+            "type": "integer"
+          },
+          "occupied_seat_periods": {
+            "minimum": 0.0,
+            "title": "Occupied Seat Periods",
+            "type": "integer"
+          },
+          "rooms": {
+            "patternProperties": {
+              "^[A-Za-z0-9][A-Za-z0-9_-]*$": {
+                "$ref": "#/components/schemas/RoomUsage"
+              }
+            },
+            "title": "Rooms",
+            "type": "object"
+          },
+          "seat_utilization_percent": {
+            "anyOf": [
+              {
+                "maximum": 100.0,
+                "minimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat Utilization Percent"
+          },
+          "student_periods": {
+            "minimum": 0.0,
+            "title": "Student Periods",
+            "type": "integer"
+          },
+          "unused_seat_periods": {
+            "minimum": 0.0,
+            "title": "Unused Seat Periods",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "occupied_room_periods",
+          "available_room_periods",
+          "student_periods",
+          "occupied_seat_periods",
+          "seat_utilization_percent",
+          "unused_seat_periods",
+          "rooms"
+        ],
+        "title": "ResourceMetrics",
+        "type": "object"
+      },
       "ResourceType": {
         "enum": [
           "room",
@@ -1812,6 +1875,39 @@
         ],
         "title": "RoomType",
         "type": "string"
+      },
+      "RoomUsage": {
+        "additionalProperties": false,
+        "properties": {
+          "available_room_periods": {
+            "minimum": 0.0,
+            "title": "Available Room Periods",
+            "type": "integer"
+          },
+          "occupied_room_periods": {
+            "minimum": 0.0,
+            "title": "Occupied Room Periods",
+            "type": "integer"
+          },
+          "occupied_seat_periods": {
+            "minimum": 0.0,
+            "title": "Occupied Seat Periods",
+            "type": "integer"
+          },
+          "student_periods": {
+            "minimum": 0.0,
+            "title": "Student Periods",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "occupied_room_periods",
+          "available_room_periods",
+          "student_periods",
+          "occupied_seat_periods"
+        ],
+        "title": "RoomUsage",
+        "type": "object"
       },
       "RoutePoint": {
         "additionalProperties": false,
@@ -2450,6 +2546,16 @@
             "minimum": 0.0,
             "title": "Hard Violations",
             "type": "integer"
+          },
+          "resources": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResourceMetrics"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "room_changes": {
             "minimum": 0.0,

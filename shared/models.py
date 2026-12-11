@@ -636,6 +636,19 @@ class Conflict(ContractModel):
         return self
 
 
+class RoomUsage(ContractModel):
+    occupied_room_periods: Count
+    available_room_periods: Count
+    student_periods: Count
+    occupied_seat_periods: Count
+
+
+class ResourceMetrics(RoomUsage):
+    seat_utilization_percent: Annotated[float, Field(ge=0, le=100)] | None
+    unused_seat_periods: Count
+    rooms: dict[Identifier, RoomUsage]
+
+
 class WorldMetrics(ContractModel):
     total_sessions: Count
     scheduled_sessions: Count
@@ -646,6 +659,7 @@ class WorldMetrics(ContractModel):
     room_changes: Count
     slot_changes: Count
     faculty_changes: Count
+    resources: ResourceMetrics | None = None
     room_utilization_percent: Annotated[float, Field(ge=0, le=100)] | None
     estimated_walking_distance_m: Annotated[float, Field(ge=0)] | None = None
 

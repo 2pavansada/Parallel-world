@@ -396,7 +396,7 @@ def test_default_api_runs_real_intelligence_and_persists_worlds(config):
 
 
 @pytest.mark.parametrize(("solver_available", "strategy"), [
-    (False, "minimize_disruption"), (True, "minimize_disruption"), (True, "minimize_walking"),
+    (False, "minimize_disruption"), (True, "minimize_disruption"), (True, "minimize_walking"), (True, "balance_utilization"),
 ])
 def test_default_api_optimization(config, solver_available, strategy, monkeypatch):
     import intelligence.engine as engine_module
@@ -429,9 +429,8 @@ def test_default_api_optimization(config, solver_available, strategy, monkeypatc
         problem = simulated.json()
         assert problem["metrics"]["scheduled_sessions"] == 239
         body = {"scenario_id": scenario_id, "problem_world_id": problem["id"], "time_limit_seconds": 5, "strategy": strategy}
-        unsupported = await client.post("/api/jobs/optimize", json={**body, "strategy": "balance_utilization"})
-        assert unsupported.status_code == 400
-        assert unsupported.json()["error"]["code"] == "UNSUPPORTED_STRATEGY"
+        unsupported = await client.post("/api/jobs/optimize", json={**body, "strategy": "invalid"})
+        assert unsupported.status_code == 422
         posted = await client.post("/api/jobs/optimize", json=body)
         if not solver_available:
             assert posted.status_code == 503
@@ -451,6 +450,13 @@ def test_default_api_optimization(config, solver_available, strategy, monkeypatc
         movement = (await client.get(f'/api/worlds/{optimized["id"]}/movement')).json()
         assert movement["weekly"]["student_distance_m"] == optimized["metrics"]["estimated_walking_distance_m"]
         assert movement["scheduled_sessions"] == 240
+        if strategy == "balance_utilization":
+            usage = optimized["metrics"]["resources"]
+            assert len(usage["rooms"]) == 80
+            assert usage["available_room_periods"] == 2397
+            assert usage["occupied_room_periods"] == 272
+            assert usage["unused_seat_periods"] == solution["objective_value"]
+            assert solution["solver_status"] == "feasible"
         if strategy == "minimize_walking":
             assert solution["objective_value"] == movement["weekly"]["student_distance_m"]
             assert solution["solver_status"] == "feasible"

@@ -6,7 +6,7 @@ from itertools import count
 
 from shared.models import (
     Assignment, CampusDataset, Conflict, ConflictCategory, ConflictType, ResourceEffect,
-    ResourceType, ScheduledAssignment, TimeSlot, Weekday, WorldMetrics,
+    ResourceMetrics, ResourceType, RoomUsage, ScheduledAssignment, TimeSlot, Weekday, WorldMetrics,
 )
 
 SlotIndex = Mapping[tuple[Weekday, int], TimeSlot]
@@ -115,35 +115,58 @@ def detect_conflicts(
     return tuple(results)
 
 
+def effective_capacities(campus, effects):
+    capacities = {(room.id, slot.id): room.capacity for room in campus.rooms for slot in campus.time_slots}
+    for effect in effects:
+        if effect.resource_type == ResourceType.ROOM:
+            key = effect.resource_id, effect.slot_id
+            capacities[key] = None if effect.unavailable else min(capacities[key], effect.capacity_limit)
+    return capacities
+
+
+def resource_metrics(campus: CampusDataset, assignments: Iterable[Assignment],
+                     effects: Iterable[ResourceEffect] = ()) -> ResourceMetrics:
+    capacities = effective_capacities(campus, effects)
+    sessions = {s.id: s for s in campus.sessions}
+    slots = {s.id: s for s in campus.time_slots}
+    periods = {(s.day, s.period): s for s in campus.time_slots}
+    used = defaultdict(dict)
+    for a in assignments:
+        if isinstance(a, ScheduledAssignment):
+            session = sessions[a.session_id]
+            for slot in occupied_slots(periods, slots[a.slot_id], session.duration_periods):
+                used[a.room_id][slot.id] = session.enrollment
+    rows = {}
+    for room in campus.rooms:
+        bookings = used[room.id]
+        rows[room.id] = RoomUsage(
+            occupied_room_periods=sum(capacities[room.id, slot] is not None for slot in bookings),
+            available_room_periods=sum(capacities[room.id, slot.id] is not None for slot in campus.time_slots),
+            student_periods=sum(bookings.values()),
+            occupied_seat_periods=sum(capacities[room.id, slot] or 0 for slot in bookings),
+        )
+    totals = {key: sum(getattr(row, key) for row in rows.values()) for key in RoomUsage.model_fields}
+    seats, students = totals["occupied_seat_periods"], totals["student_periods"]
+    return ResourceMetrics(**totals, rooms=rows, unused_seat_periods=seats - students,
+                           seat_utilization_percent=100 * students / seats if seats else None)
+
+
 def compute_metrics(
     campus: CampusDataset, assignments: Iterable[Assignment], conflicts: Iterable[Conflict],
     effects: Iterable[ResourceEffect] = (), affected_count: int = 0,
 ) -> WorldMetrics:
-    sessions = {item.id: item for item in campus.sessions}
-    slots = {item.id: item for item in campus.time_slots}
-    by_period = {(slot.day, slot.period): slot for slot in campus.time_slots}
     baseline = {
         assignment.session_id: assignment
         for assignment in campus.baseline_assignments if isinstance(assignment, ScheduledAssignment)
     }
-    available = {(room.id, slot.id) for room in campus.rooms for slot in campus.time_slots}
-    available.difference_update(
-        (effect.resource_id, effect.slot_id) for effect in effects
-        if effect.resource_type == ResourceType.ROOM and effect.unavailable
-    )
     assignments = tuple(assignments)
+    resources = resource_metrics(campus, assignments, effects)
     active = tuple(item for item in conflicts if item.category != ConflictCategory.DISRUPTION_IMPACT)
-    occupied = set()
     scheduled = room_changes = slot_changes = faculty_changes = 0
     for assignment in assignments:
         if not isinstance(assignment, ScheduledAssignment):
             continue
         scheduled += 1
-        occupied.update(
-            (assignment.room_id, slot.id) for slot in occupied_slots(
-                by_period, slots[assignment.slot_id], sessions[assignment.session_id].duration_periods,
-            )
-        )
         original = baseline.get(assignment.session_id)
         if original is not None:
             room_changes += original.room_id != assignment.room_id
@@ -155,6 +178,8 @@ def compute_metrics(
         conflict_count=len(active),
         hard_violations=sum(item.category == ConflictCategory.HARD_VIOLATION for item in active),
         room_changes=room_changes, slot_changes=slot_changes, faculty_changes=faculty_changes,
-        room_utilization_percent=100 * len(occupied & available) / len(available) if available else None,
+        resources=resources,
+        room_utilization_percent=(100 * resources.occupied_room_periods / resources.available_room_periods
+                                  if resources.available_room_periods else None),
         estimated_walking_distance_m=None,
     )

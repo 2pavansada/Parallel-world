@@ -177,10 +177,10 @@ def test_unsupported_strategy_rejected_before_search(sample):
     campus, current = constrained_campus(sample)
     problem = problem_for(campus, current, "Close room A-104 on Monday during period 2.")
     with pytest.raises(ValueError, match="Unsupported optimization strategy"):
-        optimization.optimize(campus, problem, OptimizationStrategy.BALANCE_UTILIZATION, 3)
+        optimization.optimize(campus, problem, "invalid", 3)
 
 
-def test_walking_strategy_moves_unaffected_lecture_to_reduce_weighted_distance(solver, sample):
+def extra_room(sample, capacity=80):
     data = sample("campus")
     data["rooms"].append({
         **data["rooms"][0], "id": "room-a-105", "room_code": "A-105", "door_node_id": "node-a-105",
@@ -193,7 +193,12 @@ def test_walking_strategy_moves_unaffected_lecture_to_reduce_weighted_distance(s
         {"source": "node-a-104", "target": "node-a-105", "distance_m": 2},
         {"source": "node-a-101", "target": "node-a-105", "distance_m": 50},
     ])
-    campus, current = constrained_campus(lambda _: data)
+    data["rooms"][-1]["capacity"] = capacity
+    return constrained_campus(lambda _: data)
+
+
+def test_walking_strategy_moves_unaffected_lecture_to_reduce_weighted_distance(solver, sample):
+    campus, current = extra_room(sample)
     # The closure does not affect either baseline assignment.
     problem = problem_for(campus, current, "Close room A-101 on Monday during period 1.")
     before = current.model_dump_json(), problem.model_dump_json()
@@ -267,3 +272,70 @@ def test_precomputed_cross_building_distance_matches_reported_route(generated_ca
     distances = room_distances(campus)
     assert changed.inter_building and changed.distance_m > 0
     assert distances[changed.origin_room_id]["room-b-101"] == pytest.approx(changed.distance_m)
+
+
+BALANCE = OptimizationStrategy.BALANCE_UTILIZATION
+
+
+def test_resource_metrics_lab_reduction_and_closure(sample):
+    campus, current = constrained_campus(sample)
+    usage = current.metrics.resources
+    assert usage.occupied_room_periods == 3 and usage.available_room_periods == 12
+    assert usage.student_periods == 189 and usage.occupied_seat_periods == 210
+    assert usage.unused_seat_periods == 21 and usage.seat_utilization_percent == 90
+    problem = problem_for(campus, current,
+                          "Reduce room A-104 capacity to 63 on Monday during period 2; "
+                          "close room A-101 on Monday during period 1.")
+    reduced = problem.metrics.resources
+    assert reduced.rooms["room-a-104"].occupied_seat_periods == 128
+    assert reduced.seat_utilization_percent == pytest.approx(18900 / 208)
+    assert reduced.unused_seat_periods == 19
+    assert problem.metrics.room_utilization_percent == pytest.approx(300 / 11)
+
+
+@pytest.mark.parametrize("capacity,room,waste", [(63, "room-a-105", 4), (62, "room-a-101", 21),
+                                                  (80, "room-a-101", 21)])
+def test_balance_fit_capacity_and_stability(solver, sample, capacity, room, waste):
+    campus, current = extra_room(sample, capacity)
+    problem = problem_for(campus, current, "Close room A-101 on Monday during period 1.")
+    before = current.model_dump_json(), problem.model_dump_json()
+    result = optimization.optimize(campus, problem, BALANCE, 5)
+    world = result.optimized_world
+    assert result.recovery_status == "complete" and result.solver_status == "feasible"
+    assert world.assignments[1].room_id == room
+    assert world.metrics.resources.unused_seat_periods == result.objective_value == waste
+    assert world.metrics.resources.seat_utilization_percent == pytest.approx(18900 / (189 + waste))
+    assert world.resource_effects == problem.resource_effects
+    assert CampusIntelligence().verify(campus, world).passed
+    assert before == (current.model_dump_json(), problem.model_dump_json())
+
+
+def test_balance_temporary_restriction(solver, sample):
+    campus, current = extra_room(sample, 64)
+    problem = problem_for(campus, current, "Reduce room A-105 capacity to 62 on Monday during period 5.")
+    result = optimization.optimize(campus, problem, BALANCE, 5)
+    assert result.optimized_world.assignments == current.assignments
+    assert result.verification.passed
+
+
+def test_balance_infeasible_and_empty(solver, sample):
+    campus, current = constrained_campus(sample)
+    empty = problem_for(campus, current, "Make faculty-cse-001 unavailable on Monday.")
+    assert empty.metrics.resources.seat_utilization_percent is None
+    assert empty.metrics.room_utilization_percent == 0
+    problem = problem_for(campus, current, "Close all academic buildings for the entire academic week.")
+    assert problem.metrics.room_utilization_percent is None
+    assert problem.metrics.resources.seat_utilization_percent is None
+    assert problem.metrics.resources.unused_seat_periods == 0
+    result = optimization.optimize(campus, problem, BALANCE, 5)
+    assert result.solver_status == "infeasible" and result.recovery_status == "unavailable"
+    assert result.optimized_world is None
+
+
+def test_balance_partial(solver, sample):
+    campus, current = constrained_campus(sample)
+    problem = problem_for(campus, current, "Close room A-104 on Monday.")
+    result = optimization.optimize(campus, problem, BALANCE, 5)
+    assert result.recovery_status == "partial" and result.verification.passed
+    assert result.optimized_world.unresolved_session_ids == problem.affected_session_ids
+    assert result.optimized_world.metrics.resources.student_periods == 63

@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from intelligence.schedule import compute_metrics, detect_conflicts, occupied_slots
+from intelligence.utilization import balance_rooms
 from intelligence.walking import minimize_walking_rooms
 from shared.models import (
     Assignment, CampusDataset, ConflictCategory, OptimizationSolution, OptimizationStrategy,
@@ -21,7 +22,8 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 SOLVER_SEED = 2026
-SUPPORTED_STRATEGIES = {OptimizationStrategy.MINIMIZE_DISRUPTION, OptimizationStrategy.MINIMIZE_WALKING}
+SUPPORTED_STRATEGIES = {OptimizationStrategy.MINIMIZE_DISRUPTION, OptimizationStrategy.MINIMIZE_WALKING,
+                        OptimizationStrategy.BALANCE_UTILIZATION}
 
 
 class BudgetExpired(Exception):
@@ -298,13 +300,16 @@ def optimize(
     recovery = RecoveryStatus.UNAVAILABLE
     if best is not None:
         assignments = best.assignments
-        if strategy == OptimizationStrategy.MINIMIZE_WALKING:
-            assignments, objective = minimize_walking_rooms(campus, problem, assignments, search_deadline, SOLVER_SEED)
+        if strategy != OptimizationStrategy.MINIMIZE_DISRUPTION:
+            if strategy == OptimizationStrategy.MINIMIZE_WALKING:
+                assignments, objective = minimize_walking_rooms(campus, problem, assignments, search_deadline, SOLVER_SEED)
+            else:
+                assignments = balance_rooms(campus, problem, assignments, search_deadline, SOLVER_SEED)
             checked = verify_assignments(campus, problem, assignments)
             if not checked.passed or checked.unresolved_session_ids != verification.unresolved_session_ids:
-                raise ValueError("Walking-distance candidate failed independent verification")
+                raise ValueError("Room reassignment candidate failed independent verification")
             verification = checked
-            # The room subproblem keeps recovered starts fixed and prunes room choices.
+            # The room subproblem keeps recovered starts fixed so it cannot certify global optimality.
             if best.status == SolverStatus.OPTIMAL:
                 best = SearchResult(SolverStatus.FEASIBLE, assignments)
         historical = tuple(f for f in problem.conflicts if f.category == ConflictCategory.DISRUPTION_IMPACT)
@@ -312,6 +317,8 @@ def optimize(
         metrics = compute_metrics(campus, assignments, active, problem.resource_effects, len(problem.affected_session_ids))
         if strategy == OptimizationStrategy.MINIMIZE_WALKING:
             metrics = metrics.model_copy(update={"estimated_walking_distance_m": objective})
+        elif strategy == OptimizationStrategy.BALANCE_UTILIZATION:
+            objective = metrics.resources.unused_seat_periods
         optimized = World(
             id=f"world-{uuid4().hex}", campus_id=campus.campus.id, scenario_id=problem.scenario_id,
             parent_world_id=problem.id, world_type=WorldType.OPTIMIZED, dataset_kind=problem.dataset_kind,
