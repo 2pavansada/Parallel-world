@@ -144,7 +144,7 @@ export function mountScene(host: HTMLElement, read: () => TwinProps) {
       scene.add(group);
       return { number: floor.floor_number, group, slab, roomMeshes };
     });
-    return { id: b.id, name: b.name, height, floorHeight: b.floor_height, shell, roof, base, lines, label,
+    return { id: b.id, name: b.name, color: b.color, height, floorHeight: b.floor_height, shell, roof, base, lines, label,
       exterior, floorGroups, floorBands, position: new T.Vector3(x, height + 4, z) };
   });
 
@@ -209,7 +209,7 @@ export function mountScene(host: HTMLElement, read: () => TwinProps) {
         const floorStatus = floorStatuses?.get(index + 1) ?? 'available';
         material.color.set(floorStatus === 'available' ? '#263c49' : restrictionColor[floorStatus]);
       });
-      item.shell.color.set(tint ?? (active ? '#5b948d' : '#557c8c'));
+      item.shell.color.set(tint ?? item.color ?? (active ? '#5b948d' : '#557c8c'));
       item.roof.color.set(tint ?? (active ? '#7db0a3' : '#718d93'));
       item.base.color.set(tint ?? (active ? '#80b89d' : '#466168'));
       item.lines.material.color.set(active ? accents[world] : '#93b3ba');

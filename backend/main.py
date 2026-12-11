@@ -8,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from backend.builder import router as builder_router
 from backend.config import Settings
 from backend.database import Repository
 from backend.errors import ServiceError
@@ -41,7 +42,7 @@ def create_app(settings: Settings | None = None, intelligence: Intelligence | No
     app = FastAPI(title="PARALLEL WORLD", version="1.0.0", lifespan=lifespan, responses=ERRORS)
     app.add_middleware(
         CORSMiddleware, allow_origins=[settings.frontend_origin],
-        allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
+        allow_methods=["GET", "POST", "PUT"], allow_headers=["Content-Type"],
     )
 
     def error_response(status: int, detail: api.ErrorDetail) -> JSONResponse:
@@ -145,6 +146,7 @@ def create_app(settings: Settings | None = None, intelligence: Intelligence | No
     ) -> MovementResponse:
         return service(request).movement(world_id, query)
 
+    app.include_router(builder_router)
     return app
 
 

@@ -47,7 +47,7 @@ class Repository:
             # executescript commits any existing transaction before running the script.
             db.executescript("BEGIN IMMEDIATE;\n" + schema + "\nCOMMIT;")
 
-    def save_campus(self, dataset: CampusDataset, current: World) -> None:
+    def save_campus(self, dataset: CampusDataset, current: World, *, builder: tuple[str, str] | None = None) -> None:
         current.validate_against_campus(dataset)
         if current.world_type != WorldType.CURRENT or {
             a.session_id: a for a in current.assignments
@@ -72,6 +72,8 @@ class Repository:
                     ),
                 )
             self._insert_world(db, current)
+            if builder:
+                db.execute("INSERT INTO builder_campuses VALUES (?, ?, ?)", (dataset.campus.id, *builder))
 
     def campus(self, campus_id: str) -> CampusDataset:
         with self.transaction() as db:

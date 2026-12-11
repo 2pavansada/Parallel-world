@@ -192,7 +192,7 @@ class CampusMetadata(ContractModel):
     generator_version: Label
     checksum: Checksum | None
     synthetic_data: Literal[True] = True
-    dataset_kind: Literal["generated", "illustrative_fixture"] = "generated"
+    dataset_kind: Literal["generated", "custom", "illustrative_fixture"] = "generated"
 
     @model_validator(mode="after")
     def require_generated_checksum(self) -> Self:
@@ -226,6 +226,7 @@ class Building(ContractModel):
     width: PositiveFloat
     depth: PositiveFloat
     floors: PositiveInt
+    color: str | None = None
     floor_height: PositiveFloat
 
 
@@ -238,6 +239,7 @@ class FloorLayout(ContractModel):
 class Room(ContractModel):
     id: Identifier
     building_id: Identifier
+    name: Label | None = None
     room_code: Identifier
     floor_number: PositiveInt
     room_type: RoomType
@@ -680,7 +682,7 @@ class World(ContractModel):
     scenario_id: Identifier | None
     parent_world_id: Identifier | None
     world_type: WorldType
-    dataset_kind: Literal["generated", "illustrative_fixture"] = "generated"
+    dataset_kind: Literal["generated", "custom", "illustrative_fixture"] = "generated"
     events: tuple[DisruptionEvent, ...]
     resource_effects: tuple[ResourceEffect, ...]
     assignments: tuple[Assignment, ...]

@@ -8,17 +8,20 @@ import { api, strategyLabels, type Layout, type ParseResult, type RecoveryStrate
 import { Twin } from './Twin';
 import { ScenarioStudio } from './ScenarioStudio';
 import { TimetableView } from './TimetableView';
+import { CampusBuilder } from './CampusBuilder';
+import { builder, type Config, type SavedCampus } from './builder';
 import { ResourceAnalytics } from './ResourceAnalytics';
 import { Comparison } from './Comparison';
 import { availabilityLabel, campusAvailability } from './restrictions';
 import { MovementExplorer } from './MovementExplorer';
 import type { MovementOverlay } from './movement';
 
-type Page = 'twin' | 'scenarios' | 'timetable' | 'comparison' | 'movement' | 'resources';
+type Page = 'twin' | 'scenarios' | 'timetable' | 'comparison' | 'movement' | 'resources' | 'builder';
 type WorldKey = 'current' | 'problem' | 'optimized';
 const navigation = [
   { id: 'twin', label: 'Digital twin', icon: Box },
   { id: 'movement', label: 'Movement Explorer', icon: Route },
+  { id: 'builder', label: 'Campus Builder', icon: Building2 },
   { id: 'resources', label: 'Resource Analytics', icon: Building2 },
   { id: 'scenarios', label: 'Scenarios', icon: Workflow },
   { id: 'timetable', label: 'Timetable', icon: CalendarDays },
@@ -41,6 +44,8 @@ function Metric({ label, value, icon: Icon }: { label: string; value: string | n
 export function App() {
   const [page, setPage] = useState<Page>('twin');
   const [active, setActive] = useState<WorldKey>('current');
+  const [campuses, setCampuses] = useState<SavedCampus[]>([]);
+  const [reference, setReference] = useState<{ id: string; config: Config }>();
   const [layout, setLayout] = useState<Layout>();
   const [summary, setSummary] = useState<Summary>();
   const [current, setCurrent] = useState<World>();
@@ -74,7 +79,14 @@ export function App() {
     setActivity('Connecting to campus');
     try {
       let id = restore ? sessionStorage.getItem('pw-campus') : null;
-      if (!id) id = (await api.generate()).campus_id;
+      let inventory = await builder.campuses();
+      if (!id || !inventory.some(campus => campus.id === id)) {
+        id = inventory.find(campus => !campus.custom)?.id ?? (await api.generate()).campus_id;
+        if (!inventory.some(campus => campus.id === id)) inventory = await builder.campuses();
+      }
+      setCampuses(inventory);
+      const isCustom = inventory.find(campus => campus.id === id)?.custom;
+      setReference(isCustom ? await builder.configuration(id) as { id: string; config: Config } : undefined);
       const [nextLayout, nextSummary, nextCurrent] = await Promise.all([
         api.layout(id), api.summary(id), api.current(id),
       ]);
@@ -148,6 +160,11 @@ export function App() {
     });
     return () => controller.abort();
   }, [page, activeWorldId]);
+
+  function activateCampus(id: string) {
+    sessionStorage.setItem('pw-campus', id);
+    window.location.reload();
+  }
 
   function selectFloor(nextFloor: number) { setFloor(nextFloor); setSelectedRoom(undefined); }
   function selectBuilding(id: string) {
@@ -269,15 +286,20 @@ export function App() {
     <div className="main" id="campus">
       <header className="topbar">
         <div className="breadcrumb"><button className="icon-button sidebar-toggle" aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>{collapsed ? <PanelLeftOpen size={17} /> : <PanelLeftClose size={17} />}</button><span>Campus Operations</span><ChevronRight size={13} /><b>{navigation.find((n) => n.id === page)?.label}</b></div>
+        {campuses.length > 0 && <label className="campus-switch">Campus <select aria-label="Campus" value={summary?.campus_id ?? ''} disabled={busy}
+          onChange={event => activateCampus(event.target.value)}>
+          {campuses.map(c => <option key={c.id} value={c.id}>{c.name}{c.custom ? '' : ' · Demo'}</option>)}
+        </select></label>}
         <span className="connection" role="status"><i className={connected === true ? 'connected' : connected === false ? 'offline' : ''} />{connected === true ? 'Backend online' : connected === false ? 'Backend offline' : 'Checking backend'}</span>
       </header>
       <main className="content">
         <div className="page-heading">
           <div><span className="eyebrow"><ScanLine size={15} /> CAMPUS OPERATIONS</span>
-            <h1>{page === 'twin' ? 'Campus digital twin' : page === 'scenarios' ? 'Disruption scenarios' : page === 'timetable' ? 'Campus timetable' : page === 'movement' ? 'Movement Explorer' : page === 'resources' ? 'Resource Analytics' : 'World comparison'}</h1>
+            <h1>{page === 'twin' ? 'Campus digital twin' : page === 'scenarios' ? 'Disruption scenarios' : page === 'timetable' ? 'Campus timetable' : page === 'movement' ? 'Movement Explorer' : page === 'resources' ? 'Resource Analytics' : page === 'builder' ? 'Campus Builder' : 'World comparison'}</h1>
             <p>{page === 'twin' ? 'Inspect campus resources and trace the impact of operational disruptions.' :
               page === 'scenarios' ? 'Define a disruption, review its scope, and simulate its impact.' :
               page === 'timetable' ? 'Inspect the session assignments for the selected world.' :
+              page === 'builder' ? 'Configure campus geometry and academics, then generate a verified timetable.' :
               page === 'resources' ? 'Explore weekly room occupancy and seat efficiency for the selected world.' :
               page === 'movement' ? 'Explore timetable-based cohort routes across the campus.' : 'Review baseline, disruption, and recovery outcomes from the engine.'}</p>
           </div>
@@ -286,14 +308,14 @@ export function App() {
 
         {notice && <div className="notice" role="alert"><CircleAlert size={17} /><span>{notice}</span>{!summary && <button className="secondary" onClick={() => void connect(false)}>Reconnect</button>}</div>}
         {activity && <div className="activity" role="status"><LoaderCircle size={15} />{activity}</div>}
-        <div className="worlds" aria-label="World view">
+        {page !== 'builder' && <><div className="worlds" aria-label="World view">
           {worlds.map(({ key, label }) => <button key={key} aria-pressed={active === key} disabled={key !== 'current' && !(key === 'problem' ? problem : optimized)}
             className={`world ${key}${active === key ? ' active' : ''}`} onClick={() => setActive(key)}>
             {label}{active === key && <i />}{key === 'optimized' && solution?.recovery_status === 'unavailable' && <small>Unavailable</small>}
           </button>)}
         </div>
 
-        <div className="world-context"><span>{worldLabel.detail}</span>{snapshot && <span>{snapshot.metrics.scheduled_sessions} scheduled · {snapshot.metrics.unscheduled_sessions} unresolved</span>}</div>
+        <div className="world-context"><span>{worldLabel.detail}</span>{snapshot && <span>{snapshot.metrics.scheduled_sessions} scheduled · {snapshot.metrics.unscheduled_sessions} unresolved</span>}</div></>}
         {(page === 'twin' || page === 'movement') && <div className="operations">
           <section ref={viewer} className={expandedViewer ? 'viewer panel expanded-viewer' : 'viewer panel'} aria-label="Campus model">
             <header className="panel-header">
@@ -344,7 +366,11 @@ export function App() {
                 <span className="building-code">{item.code}</span><span><b>{item.name}</b><small>{item.floors} floors · {layout.rooms.filter((room) => room.building_id === item.id).length} rooms</small></span>
                 {status !== 'available' ? <CircleAlert size={15} className="restriction-icon" aria-label={availabilityLabel[status]} /> : <ChevronRight size={15} />}
               </button>;})}</div>
-              {building && <div className="floor-section"><div className="floor-title"><h3>Floor details</h3><button className="chip isolate-toggle" aria-pressed={isolated} onClick={() => setIsolated(!isolated)}>{isolated ? "Show campus" : "Isolate"}</button>
+              {building && <div className="floor-section">
+                {reference?.config.buildings.find(b => b.code === building.code)?.photos?.length ?
+                  <div className="builder-images">{reference.config.buildings.find(b => b.code === building.code)?.photos?.map(id =>
+                    <img key={id} src={builder.imageUrl(reference.id, id)} alt={building.name + ' reference'} />)}</div> : null}
+                <div className="floor-title"><h3>Floor details</h3><button className="chip isolate-toggle" aria-pressed={isolated} onClick={() => setIsolated(!isolated)}>{isolated ? "Show campus" : "Isolate"}</button>
                 <label className="select-label"><select aria-label="Floor" value={floor} onChange={(event) => selectFloor(Number(event.target.value))}>
                   {Array.from({ length: building.floors }, (_, i) => {
                     const status = availability.floors.get(building.id)?.get(i + 1) ?? 'available';
@@ -356,7 +382,7 @@ export function App() {
                   const effect = availability.effects.get(room.id);
                   return <div key={room.id} className="room-entry">
                     <button className="room-row room-select" data-availability={status} aria-pressed={selectedRoom === room.id} onClick={() => selectRoom(room)}>
-                      <span><b>{room.room_code}</b><small>{roomLabels[room.room_type]}{effect ? ` · ${availabilityLabel[status]}` : ''}</small></span>
+                      <span><b>{room.room_code}</b><small>{room.name && room.name !== room.room_code ? room.name + ' · ' : ''}{roomLabels[room.room_type]}{effect ? ` · ${availabilityLabel[status]}` : ''}</small></span>
                       <span>{effect?.unavailable ? 'Closed' : `${effect?.capacity_limit ?? room.capacity} seats`}</span>
                     </button>
                   </div>;
@@ -379,6 +405,7 @@ export function App() {
           onParse={() => void parse()} onSimulate={() => void simulate()} onOptimize={() => void optimize()} />}
         {page === 'timetable' && <TimetableView key={activeWorldId} table={table?.world_id === activeWorldId ? table : undefined}
           world={snapshot} error={tableError} />}
+        {page === 'builder' && <CampusBuilder activate={activateCampus} />}
         {page === 'resources' && <ResourceAnalytics layout={layout} world={snapshot} />}
         {page === 'comparison' && <Comparison current={current} problem={problem} solution={solution} strategy={strategy} busy={busy} onOptimize={() => void optimize()} />}
       </main>

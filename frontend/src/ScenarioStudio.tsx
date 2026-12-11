@@ -42,6 +42,21 @@ export function ScenarioStudio(props: Props) {
   const [periods, setPeriods] = useState([1, 2, 3, 4, 5, 6]);
   const targets = kind === 'building_closure' || kind === 'floor_closure'
     ? layout?.buildings.map((item) => ({ id: item.id, label: item.name })) : layout?.rooms.map((item) => ({ id: item.id, label: item.room_code }));
+  const firstRoom = layout?.rooms[0];
+  const firstBuilding = layout?.buildings[0];
+  const examples = layout && !layout.buildings.some(item => item.id === 'building-a' && item.name === 'CSE Block')
+    ? [
+        ...(firstRoom ? [
+          { label: 'Room closure', text: `Close room ${firstRoom.room_code} on Monday during periods 1 to 3.` },
+          { label: 'Capacity reduction', text: `Reduce the capacity of room ${firstRoom.room_code} to ${Math.max(0, firstRoom.capacity - 1)} students on Monday.` },
+        ] : []),
+        ...(firstBuilding ? [
+          { label: 'Floor closure', text: `Close floor 1 of building ${firstBuilding.code} on Tuesday and Wednesday.` },
+          { label: 'Building closure', text: `Close building ${firstBuilding.code} on Friday.` },
+        ] : []),
+        templates[5],
+      ]
+    : templates;
   const floorMax = layout?.buildings.find((item) => item.id === target)?.floors ?? 1;
   const maxCapacity = (layout?.rooms.find((item) => item.id === target)?.capacity ?? 1) - 1;
   const stages = [
@@ -72,7 +87,7 @@ export function ScenarioStudio(props: Props) {
         <label htmlFor="statement">Describe the disruption</label>
         <textarea id="statement" rows={4} disabled={busy} value={statement} onChange={(event) => setStatement(event.target.value)} />
         <div className="template-list" aria-label="Scenario templates">
-          {templates.map((template) => <button key={template.label} disabled={busy} className="chip" type="button"
+          {examples.map((template) => <button key={template.label} disabled={busy} className="chip" type="button"
             onClick={() => setStatement(template.text)}>{template.label}</button>)}
         </div>
         <div className="form-actions studio-actions"><small>Rule-based interpretation</small>

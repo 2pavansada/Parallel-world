@@ -112,7 +112,7 @@ def generate_campus(config: CampusGenerationConfig) -> CampusDataset:
         "time_slots": slots, "baseline_assignments": assignments,
     }
     content = {
-        key: [item.model_dump(mode="json") for item in items] for key, items in collections.items()
+        key: [item.model_dump(mode="json", exclude_none=key in {"buildings", "rooms"}) for item in items] for key, items in collections.items()
     }
     content.update(navigation_graph=graph.model_dump(mode="json"), config=config.model_dump(mode="json"), version="3A.1")
     checksum = sha256(json.dumps(content, sort_keys=True, separators=(",", ":")).encode()).hexdigest()

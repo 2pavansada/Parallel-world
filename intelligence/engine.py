@@ -26,7 +26,9 @@ class CampusIntelligence:
         return True
 
     def generate(self, config: CampusGenerationConfig) -> tuple[CampusDataset, World]:
-        campus = generate_campus(config)
+        return self.baseline(generate_campus(config))
+
+    def baseline(self, campus: CampusDataset) -> tuple[CampusDataset, World]:
         assignments = campus.baseline_assignments
         conflicts = detect_conflicts(campus, assignments)
         if conflicts:
@@ -34,7 +36,7 @@ class CampusIntelligence:
         current = World(
             id=f"world-{uuid4().hex}", campus_id=campus.campus.id, scenario_id=None,
             parent_world_id=None, world_type=WorldType.CURRENT,
-            events=(), resource_effects=(), assignments=assignments, affected_session_ids=(),
+            dataset_kind=campus.campus.dataset_kind, events=(), resource_effects=(), assignments=assignments, affected_session_ids=(),
             unresolved_session_ids=(), conflicts=conflicts,
             metrics=compute_metrics(campus, assignments, conflicts), created_at=datetime.now(UTC),
         )

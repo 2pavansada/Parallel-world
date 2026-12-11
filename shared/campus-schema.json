@@ -70,6 +70,18 @@
           "title": "Code",
           "type": "string"
         },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        },
         "department_id": {
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
           "title": "Department Id",
@@ -142,6 +154,7 @@
           "default": "generated",
           "enum": [
             "generated",
+            "custom",
             "illustrative_fixture"
           ],
           "title": "Dataset Kind",
@@ -534,6 +547,19 @@
           "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
           "title": "Id",
           "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
         },
         "rect": {
           "$ref": "#/$defs/Rect"

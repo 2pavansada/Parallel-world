@@ -20,18 +20,21 @@ export const strategyLabels: Record<RecoveryStrategy, string> = {
   balance_utilization: 'Balance Resource Utilization',
 };
 
-const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? '';
+export const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? '';
 
-export async function request<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
+export async function request<T>(path: string, body?: object, signal?: AbortSignal, method = body ? 'POST' : 'GET'): Promise<T> {
   const response = await fetch(base + '/api' + path, {
-    method: body ? 'POST' : 'GET',
+    method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
     signal,
   });
   if (!response.ok) {
     const failure = await response.json().catch(() => null);
-    throw new Error(failure?.error?.message ?? 'The campus service is unavailable. Try again.');
+    const issues = failure?.error?.details?.issues;
+    throw new Error(issues?.length ? issues.map((issue: { location: string[]; message: string }) =>
+      issue.location.slice(1).join(' / ') + ' ' + issue.message.replace(/^Value error, /, '')).join(' · ')
+      : failure?.error?.message ?? 'The campus service is unavailable. Try again.');
   }
   return response.json() as Promise<T>;
 }

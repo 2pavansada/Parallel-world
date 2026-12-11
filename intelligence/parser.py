@@ -27,7 +27,7 @@ WINDOW = re.compile(
 def _resolve(candidates, target, aliases, label):
     matches = [
         entity for entity in candidates
-        if target in {alias.casefold() for alias in aliases(entity)}
+        if target in {" ".join(alias.casefold().split()) for alias in aliases(entity)}
     ]
     if len(matches) != 1:
         raise ValueError(f"Specify one known {label} by its unique identifier.")
@@ -75,7 +75,7 @@ def _parse_clause(campus, clause, offset):
                 campus.faculty, target, lambda f: (f.id, f.name, "faculty " + f.name), "faculty member",
             )]
         else:
-            targets = [_resolve(campus.rooms, target, lambda r: (r.id, r.room_code), "room")]
+            targets = [_resolve(campus.rooms, target, lambda r: (r.id, r.room_code, r.name or r.room_code), "room")]
         extra = {}
         if fields.get("floor") is not None:
             extra["floor_number"] = int(fields["floor"])

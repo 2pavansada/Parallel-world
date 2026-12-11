@@ -91,3 +91,18 @@ CREATE TRIGGER IF NOT EXISTS no_assignment_update BEFORE UPDATE ON assignments
 BEGIN SELECT RAISE(ABORT, 'World assignments are immutable'); END;
 CREATE TRIGGER IF NOT EXISTS no_assignment_delete BEFORE DELETE ON assignments
 BEGIN SELECT RAISE(ABORT, 'World assignments are immutable'); END;
+
+CREATE TABLE IF NOT EXISTS builder_drafts (
+    id TEXT PRIMARY KEY,
+    config TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS builder_images (
+    id TEXT PRIMARY KEY,
+    draft_id TEXT NOT NULL REFERENCES builder_drafts(id),
+    data BLOB NOT NULL
+);
+CREATE TABLE IF NOT EXISTS builder_campuses (
+    campus_id TEXT PRIMARY KEY REFERENCES campuses(id),
+    draft_id TEXT NOT NULL REFERENCES builder_drafts(id),
+    config TEXT NOT NULL
+);

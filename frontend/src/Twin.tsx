@@ -77,7 +77,7 @@ function Plan({ layout, selected, selectedRoom, availability, onSelect, onSelect
       aria-label={`${b.name} · ${availabilityLabel[status]}`}
       className={`plan-building ${selected === b.id ? 'selected' : ''}`}
       style={{ left: `${100 * (b.origin.x - minX) / width}%`, top: `${100 * (b.origin.y - minY) / depth}%`,
-        width: `${100 * b.width / width}%`, height: `${100 * b.depth / depth}%` }}
+        width: `${100 * b.width / width}%`, height: `${100 * b.depth / depth}%`, backgroundColor: status === 'available' && b.color ? b.color + '55' : undefined }}
       onClick={() => onSelect(b.id)}><strong>{b.code}</strong><span>{b.name}</span>
     </button>;})}
     <PlanRoute overlay={movement} x={minX} y={minY} width={width} depth={depth} />
