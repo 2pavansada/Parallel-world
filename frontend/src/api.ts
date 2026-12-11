@@ -13,10 +13,11 @@ export type ParseResult = Schema['ParseScenarioResponse'];
 export type Timetable = Schema['TimetableResponse'];
 export type MovementResponse = Schema['MovementResponse'];
 export type MovementTransition = Schema['MovementTransition'];
-export type RecoveryStrategy = Extract<Schema['OptimizationStrategy'], 'minimize_disruption' | 'minimize_walking'>;
+export type RecoveryStrategy = Schema['OptimizationStrategy'];
 export const strategyLabels: Record<RecoveryStrategy, string> = {
   minimize_disruption: 'Minimize Disruption',
   minimize_walking: 'Minimize Student Walking Distance',
+  balance_utilization: 'Balance Resource Utilization',
 };
 
 const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? '';

@@ -8,16 +8,18 @@ import { api, strategyLabels, type Layout, type ParseResult, type RecoveryStrate
 import { Twin } from './Twin';
 import { ScenarioStudio } from './ScenarioStudio';
 import { TimetableView } from './TimetableView';
+import { ResourceAnalytics } from './ResourceAnalytics';
 import { Comparison } from './Comparison';
 import { availabilityLabel, campusAvailability } from './restrictions';
 import { MovementExplorer } from './MovementExplorer';
 import type { MovementOverlay } from './movement';
 
-type Page = 'twin' | 'scenarios' | 'timetable' | 'comparison' | 'movement';
+type Page = 'twin' | 'scenarios' | 'timetable' | 'comparison' | 'movement' | 'resources';
 type WorldKey = 'current' | 'problem' | 'optimized';
 const navigation = [
   { id: 'twin', label: 'Digital twin', icon: Box },
   { id: 'movement', label: 'Movement Explorer', icon: Route },
+  { id: 'resources', label: 'Resource Analytics', icon: Building2 },
   { id: 'scenarios', label: 'Scenarios', icon: Workflow },
   { id: 'timetable', label: 'Timetable', icon: CalendarDays },
   { id: 'comparison', label: 'Comparison', icon: GitCompareArrows },
@@ -272,10 +274,11 @@ export function App() {
       <main className="content">
         <div className="page-heading">
           <div><span className="eyebrow"><ScanLine size={15} /> CAMPUS OPERATIONS</span>
-            <h1>{page === 'twin' ? 'Campus digital twin' : page === 'scenarios' ? 'Disruption scenarios' : page === 'timetable' ? 'Campus timetable' : page === 'movement' ? 'Movement Explorer' : 'World comparison'}</h1>
+            <h1>{page === 'twin' ? 'Campus digital twin' : page === 'scenarios' ? 'Disruption scenarios' : page === 'timetable' ? 'Campus timetable' : page === 'movement' ? 'Movement Explorer' : page === 'resources' ? 'Resource Analytics' : 'World comparison'}</h1>
             <p>{page === 'twin' ? 'Inspect campus resources and trace the impact of operational disruptions.' :
               page === 'scenarios' ? 'Define a disruption, review its scope, and simulate its impact.' :
               page === 'timetable' ? 'Inspect the session assignments for the selected world.' :
+              page === 'resources' ? 'Explore weekly room occupancy and seat efficiency for the selected world.' :
               page === 'movement' ? 'Explore timetable-based cohort routes across the campus.' : 'Review baseline, disruption, and recovery outcomes from the engine.'}</p>
           </div>
           <button className="primary" disabled={busy} onClick={() => { editStatement(''); setPage('scenarios'); }}><Workflow size={16} /> New scenario <ArrowUpRight size={15} /></button>
@@ -376,6 +379,7 @@ export function App() {
           onParse={() => void parse()} onSimulate={() => void simulate()} onOptimize={() => void optimize()} />}
         {page === 'timetable' && <TimetableView key={activeWorldId} table={table?.world_id === activeWorldId ? table : undefined}
           world={snapshot} error={tableError} />}
+        {page === 'resources' && <ResourceAnalytics layout={layout} world={snapshot} />}
         {page === 'comparison' && <Comparison current={current} problem={problem} solution={solution} strategy={strategy} busy={busy} onOptimize={() => void optimize()} />}
       </main>
     </div>

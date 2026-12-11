@@ -810,6 +810,25 @@ export interface components {
             /** Unavailable */
             unavailable: boolean;
         };
+        /** ResourceMetrics */
+        ResourceMetrics: {
+            /** Available Room Periods */
+            available_room_periods: number;
+            /** Occupied Room Periods */
+            occupied_room_periods: number;
+            /** Occupied Seat Periods */
+            occupied_seat_periods: number;
+            /** Rooms */
+            rooms: {
+                [key: string]: components["schemas"]["RoomUsage"];
+            };
+            /** Seat Utilization Percent */
+            seat_utilization_percent: number | null;
+            /** Student Periods */
+            student_periods: number;
+            /** Unused Seat Periods */
+            unused_seat_periods: number;
+        };
         /**
          * ResourceType
          * @enum {string}
@@ -857,6 +876,17 @@ export interface components {
          * @enum {string}
          */
         RoomType: "lecture" | "lab" | "seminar";
+        /** RoomUsage */
+        RoomUsage: {
+            /** Available Room Periods */
+            available_room_periods: number;
+            /** Occupied Room Periods */
+            occupied_room_periods: number;
+            /** Occupied Seat Periods */
+            occupied_seat_periods: number;
+            /** Student Periods */
+            student_periods: number;
+        };
         /** RoutePoint */
         RoutePoint: {
             /** Distance From Origin M */
@@ -1053,6 +1083,7 @@ export interface components {
             faculty_changes: number;
             /** Hard Violations */
             hard_violations: number;
+            resources?: components["schemas"]["ResourceMetrics"] | null;
             /** Room Changes */
             room_changes: number;
             /** Room Utilization Percent */

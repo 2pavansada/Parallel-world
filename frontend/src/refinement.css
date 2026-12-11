@@ -179,3 +179,15 @@ h1 { font-size:clamp(28px,3vw,43px); }
   .workflow-steps li span { width:17px; height:17px; }
 }
 @media(prefers-reduced-motion:reduce) { .sidebar-toggle,.chip { transition:none; } }
+
+.resources { font-variant-numeric:tabular-nums; }
+.resources .filter-row { margin:0; }
+.resources .scorecard { --score:var(--accent); }
+.usage-groups { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr)); gap:12px; }
+.usage-line { display:grid; grid-template-columns:1.15fr 1fr 1fr; gap:12px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:12px; color:var(--soft); }
+.usage-line b { font-weight:500; text-transform:capitalize; }
+.usage-bar { display:grid; grid-template-columns:1fr 46px; align-items:center; text-align:right; }
+.usage-bar span { background:var(--line); height:6px; border-radius:3px; overflow:hidden; }
+.usage-bar i { display:block; height:100%; background:#85ddf4; }
+.usage-bar:last-child i { background:var(--green); }
+.resources td.low-use { color:#ffbd93; }

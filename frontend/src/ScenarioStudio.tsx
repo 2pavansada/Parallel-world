@@ -128,7 +128,11 @@ export function ScenarioStudio(props: Props) {
             {Object.entries(strategyLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
           </select>
         </label>
-        <p className="movement-note">Both strategies recover sessions first.</p>
+        <p className="movement-note">Recover sessions first. {props.strategy === 'balance_utilization'
+          ? 'Fit classes to available seats while keeping recovered times and instructors.'
+          : props.strategy === 'minimize_walking'
+            ? 'Shorten cohort routes between consecutive classes.'
+            : 'Keep unaffected assignments stable and minimize timetable changes.'}</p>
       </section>
     </div>
   </>;

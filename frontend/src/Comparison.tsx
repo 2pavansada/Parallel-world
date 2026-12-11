@@ -1,11 +1,13 @@
 import { Check, CircleAlert, GitCompareArrows, Workflow } from 'lucide-react';
 import { strategyLabels, type Metrics, type RecoveryStrategy, type Solution, type World } from './api';
 import { affectedRecovery, assignmentChanges } from './operations';
+import { resourceChange } from './utilization';
 import { walkingComparison } from './movement';
 
 const count = new Intl.NumberFormat('en');
 const percent = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
-const measures: { label: string; key: keyof Metrics }[] = [
+const utilization = new Intl.NumberFormat('en', { maximumFractionDigits: 3 });
+const measures: { label: string; key: Exclude<keyof Metrics, 'resources'> }[] = [
   { label: 'Affected sessions', key: 'affected_sessions' },
   { label: 'Active conflicts', key: 'conflict_count' },
   { label: 'Hard constraint violations', key: 'hard_violations' },
@@ -34,7 +36,9 @@ export function Comparison({ current, problem, solution, strategy, busy, onOptim
   const recovery = affectedRecovery(problem, optimized);
   const changes = assignmentChanges(current, optimized);
   const walking = walkingComparison(current, optimized);
-  const resultStrategy = solution?.strategy === 'minimize_walking' ? strategyLabels.minimize_walking : strategyLabels.minimize_disruption;
+  const resultStrategy = strategyLabels[solution?.strategy ?? strategy];
+  const change = resourceChange(current, optimized);
+  const signed = new Intl.NumberFormat('en', { maximumFractionDigits: 2, signDisplay: 'exceptZero' });
   return <div className="decision-dashboard">
     <div className="world-cards">{snapshots.map(({ key, label, world }) => {
       const metrics = world?.metrics;
@@ -69,9 +73,23 @@ export function Comparison({ current, problem, solution, strategy, busy, onOptim
       <div className="table-scroll"><table><thead><tr><th>Metric</th>{snapshots.map(({label}) => <th key={label}>{label}</th>)}</tr></thead>
         <tbody>{measures.map(({ label, key }) => <tr key={key}><th scope="row">{label}</th>{snapshots.map(({key: worldKey, world}) => {
           const value = world?.metrics[key];
-          return <td key={worldKey}>{value == null ? '—' : key === 'room_utilization_percent' ? percent.format(value) + '%' :
+          return <td key={worldKey}>{value == null ? '—' : key === 'room_utilization_percent' ? utilization.format(value) + '%' :
             key === 'estimated_walking_distance_m' ? percent.format(value) : count.format(value)}</td>;
-        })}</tr>)}</tbody></table></div>
+        })}</tr>)}
+        {(['seat_utilization_percent', 'unused_seat_periods'] as const).map(key =>
+          <tr key={key}><th scope="row">{key === 'seat_utilization_percent' ? 'Seat-capacity utilization' : 'Unused seat-periods'}</th>
+            {snapshots.map(({key: id, world}) => {
+              const value = world?.metrics.resources?.[key];
+              return <td key={id}>{value == null ? '—' : key === 'unused_seat_periods' ? count.format(value) : utilization.format(value) + '%'}</td>;
+            })}</tr>)}</tbody></table></div>
+      {change ? <p>Optimized vs. Current · Seat utilization {signed.format(change.points)} percentage points
+        {change.relative == null ? ' (zero baseline)' : ` (${signed.format(change.relative)}% relative)`} · Unused seat-periods {signed.format(change.unused)}
+        {change.unusedPercent == null ? ' (zero baseline)' : ` (${signed.format(change.unusedPercent)}%)`}</p>
+        : optimized && <p>Seat efficiency changes require matching full schedules and occupied capacity.</p>}
+      {solution && <p className="movement-note">{solution.strategy === 'balance_utilization'
+        ? 'Room fit was prioritized. Walking distance is a measured side effect.'
+        : solution.strategy === 'minimize_walking' ? 'Walking was prioritized. Seat efficiency is a measured side effect.'
+        : 'Timetable stability was prioritized.'}</p>}
       <p className="movement-note">Walking distance weights each route by cohort size.</p>
       {walking && <p>
         {walking.change === 0 ? 'Walking distance is unchanged from Current World.' :
