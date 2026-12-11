@@ -38,3 +38,10 @@ export function walkingDifference(baseline?: World, candidate?: World) {
   if (scheduled.size !== proposed.length || proposed.some(a => !scheduled.has(a.session_id))) return null;
   return next - original;
 }
+
+export function walkingComparison(baseline?: World, candidate?: World) {
+  const change = walkingDifference(baseline, candidate);
+  if (change == null) return null;
+  const initial = baseline?.metrics.estimated_walking_distance_m;
+  return { change, percentage: initial ? Math.abs(change) * 100 / initial : null };
+}

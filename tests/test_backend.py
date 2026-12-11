@@ -98,10 +98,10 @@ def config():
     path.unlink(missing_ok=True)
 
 
-async def poll(client, submitted):
+async def poll(client, submitted, timeout=5):
     assert submitted.status_code == 202
     job_url = f'/api/jobs/{submitted.json()["job_id"]}'
-    deadline = monotonic() + 5
+    deadline = monotonic() + timeout
     while monotonic() < deadline:
         response = await client.get(job_url)
         assert response.status_code == 200
@@ -395,8 +395,10 @@ def test_default_api_runs_real_intelligence_and_persists_worlds(config):
     request_session(create_default_app(config), after_restart)
 
 
-@pytest.mark.parametrize("solver_available", [False, True])
-def test_default_api_optimization(config, solver_available, monkeypatch):
+@pytest.mark.parametrize(("solver_available", "strategy"), [
+    (False, "minimize_disruption"), (True, "minimize_disruption"), (True, "minimize_walking"),
+])
+def test_default_api_optimization(config, solver_available, strategy, monkeypatch):
     import intelligence.engine as engine_module
 
     if solver_available:
@@ -426,22 +428,22 @@ def test_default_api_optimization(config, solver_available, monkeypatch):
         assert simulated.status_code == 201
         problem = simulated.json()
         assert problem["metrics"]["scheduled_sessions"] == 239
-        body = {"scenario_id": scenario_id, "problem_world_id": problem["id"], "time_limit_seconds": 5}
-        for strategy in ("minimize_walking", "balance_utilization"):
-            unsupported = await client.post("/api/jobs/optimize", json={**body, "strategy": strategy})
-            assert unsupported.status_code == 400
-            assert unsupported.json()["error"]["code"] == "UNSUPPORTED_STRATEGY"
+        body = {"scenario_id": scenario_id, "problem_world_id": problem["id"], "time_limit_seconds": 5, "strategy": strategy}
+        unsupported = await client.post("/api/jobs/optimize", json={**body, "strategy": "balance_utilization"})
+        assert unsupported.status_code == 400
+        assert unsupported.json()["error"]["code"] == "UNSUPPORTED_STRATEGY"
         posted = await client.post("/api/jobs/optimize", json=body)
         if not solver_available:
             assert posted.status_code == 503
             assert posted.json()["error"]["code"] == "OPTIMIZATION_UNAVAILABLE"
             return
-        job = await poll(client, posted)
+        job = await poll(client, posted, timeout=9)
         assert job["status"] == "completed", job
         solution_id = job["solution_id"]
         stored = await client.get(f"/api/solutions/{solution_id}")
         assert stored.status_code == 200
         solution = stored.json()
+        assert solution["strategy"] == strategy
         assert solution["verification"]["passed"] and solution["recovery_status"] == "complete"
         optimized = solution["optimized_world"]
         assert optimized["affected_session_ids"] == problem["affected_session_ids"]
@@ -449,6 +451,9 @@ def test_default_api_optimization(config, solver_available, monkeypatch):
         movement = (await client.get(f'/api/worlds/{optimized["id"]}/movement')).json()
         assert movement["weekly"]["student_distance_m"] == optimized["metrics"]["estimated_walking_distance_m"]
         assert movement["scheduled_sessions"] == 240
+        if strategy == "minimize_walking":
+            assert solution["objective_value"] == movement["weekly"]["student_distance_m"]
+            assert solution["solver_status"] == "feasible"
         timetable = await client.get(f'/api/worlds/{optimized["id"]}/timetable')
         assert timetable.status_code == 200 and len(timetable.json()["rows"]) == 240
         compared = await client.get(f"/api/scenarios/{scenario_id}/comparison")

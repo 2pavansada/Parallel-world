@@ -4,7 +4,7 @@ import {
   ChevronDown, ChevronRight, CircleAlert, Crosshair, GitCompareArrows, Layers3, LoaderCircle,
   Map, Route, ScanLine, SlidersHorizontal, Users, Workflow,
 } from 'lucide-react';
-import { api, type Layout, type ParseResult, type Room, type Solution, type Summary, type Timetable, type World } from './api';
+import { api, strategyLabels, type Layout, type ParseResult, type RecoveryStrategy, type Room, type Solution, type Summary, type Timetable, type World } from './api';
 import { Twin } from './Twin';
 import { ScenarioStudio } from './ScenarioStudio';
 import { TimetableView } from './TimetableView';
@@ -44,6 +44,7 @@ export function App() {
   const [current, setCurrent] = useState<World>();
   const [problem, setProblem] = useState<World>();
   const [solution, setSolution] = useState<Solution>();
+  const [strategy, setStrategy] = useState<RecoveryStrategy>('minimize_disruption');
   const [selection, setSelection] = useState('');
   const [floor, setFloor] = useState(1);
   const [selectedRoom, setSelectedRoom] = useState<string>();
@@ -160,9 +161,22 @@ export function App() {
     setIsolated(true);
   }
 
+  function clearSimulation() {
+    setProblem(undefined);
+    setSolution(undefined);
+    setActive('current');
+    setNotice('');
+  }
+
+  function editStatement(text: string) {
+    clearSimulation();
+    setStatement(text);
+    setParsed(undefined);
+  }
+
   async function parse() {
     if (!summary || !statement.trim() || busy) return;
-    setNotice('');
+    clearSimulation();
     setParsed(undefined);
     setActivity('Interpreting scenario');
     try { setParsed(await api.parse(summary.campus_id, statement.trim())); }
@@ -178,6 +192,8 @@ export function App() {
       const confirmed = await api.confirm(summary.campus_id, statement.trim(), parsed.events);
       const world = await api.simulate(confirmed.scenario_id);
       setProblem(world);
+      setIsolated(false);
+      setSelectedRoom(undefined);
       const firstAffectedSlot = timeSlots.find((slot) => world.resource_effects.some(
         (effect) => effect.resource_type === 'room' && effect.slot_id === slot.id,
       ));
@@ -192,14 +208,27 @@ export function App() {
   async function optimize() {
     if (!problem?.scenario_id || busy) return;
     setNotice('');
-    setActivity('Queuing optimization');
+    setSolution(undefined);
+    setActive('problem');
+    const label = strategyLabels[strategy];
+    setActivity(`Queuing optimization · ${label}`);
     const controller = new AbortController();
     abort.current = controller;
     try {
-      const start = await api.optimize(problem.scenario_id, problem.id);
+      const start = await api.optimize(problem.scenario_id, problem.id, strategy);
       const deadline = Date.now() + 90_000;
+      let failures = 0;
       while (!controller.signal.aborted && Date.now() < deadline) {
-        const job = await api.job(start.job_id, controller.signal);
+        let job;
+        try {
+          job = await api.job(start.job_id, controller.signal);
+          failures = 0;
+        } catch (error) {
+          if (controller.signal.aborted || ++failures > 3) throw error;
+          setActivity('Reconnecting to optimization job');
+          await new Promise(resolve => setTimeout(resolve, 1000));
+          continue;
+        }
         if (job.status === 'failed') throw new Error(job.error?.message ?? 'Optimization failed.');
         if (job.status === 'completed' && job.solution_id) {
           const next = await api.solution(job.solution_id, controller.signal);
@@ -208,7 +237,7 @@ export function App() {
           setActive(next.optimized_world ? 'optimized' : 'problem');
           return;
         }
-        setActivity(job.status === 'running' ? 'Optimizing timetable' : 'Queued for optimization');
+        setActivity(job.status === 'running' ? `Optimizing timetable · ${label}` : `Queued for optimization · ${label}`);
         await new Promise((resolve) => setTimeout(resolve, 750));
       }
       if (!controller.signal.aborted) throw new Error('The job is still pending. Check the service before trying again.');
@@ -249,7 +278,7 @@ export function App() {
               page === 'timetable' ? 'Inspect the session assignments for the selected world.' :
               page === 'movement' ? 'Explore timetable-based cohort routes across the campus.' : 'Review baseline, disruption, and recovery outcomes from the engine.'}</p>
           </div>
-          <button className="primary" disabled={busy} onClick={() => { setStatement(''); setParsed(undefined); setPage('scenarios'); }}><Workflow size={16} /> New scenario <ArrowUpRight size={15} /></button>
+          <button className="primary" disabled={busy} onClick={() => { editStatement(''); setPage('scenarios'); }}><Workflow size={16} /> New scenario <ArrowUpRight size={15} /></button>
         </div>
 
         {notice && <div className="notice" role="alert"><CircleAlert size={17} /><span>{notice}</span>{!summary && <button className="secondary" onClick={() => void connect(false)}>Reconnect</button>}</div>}
@@ -337,17 +366,17 @@ export function App() {
 
         {page === 'twin' && <div className="bottom-band"><div className="bottom-title"><Activity size={17} /><span>{active === 'current' ? 'Operational baseline' : 'Simulation state'}</span></div>
           <span>{snapshot ? (snapshot.metrics.hard_violations === 0 ? '0 hard constraint violations' : `${snapshot.metrics.hard_violations} hard constraint violations`) : 'Waiting for campus data'}</span>
-          {problem && !solution ? <button className="text-button" disabled={busy} onClick={() => void optimize()}>Run optimization <ArrowRight size={15} /></button>
+          {problem && !solution ? <button className="text-button" disabled={busy} title={strategyLabels[strategy]} onClick={() => void optimize()}>Run optimization <ArrowRight size={15} /></button>
             : <button className="text-button" onClick={() => setPage('timetable')}>Open timetable <ArrowRight size={15} /></button>}
         </div>}
 
         {page === 'scenarios' && <ScenarioStudio layout={layout} statement={statement}
-          setStatement={(text) => { setStatement(text); setParsed(undefined); }} parsed={parsed} setParsed={setParsed}
-          problem={problem} solution={solution} busy={busy} activity={activity}
+          setStatement={editStatement} parsed={parsed} setParsed={(next) => { clearSimulation(); setParsed(next); }}
+          problem={problem} solution={solution} busy={busy} activity={activity} strategy={strategy} setStrategy={setStrategy}
           onParse={() => void parse()} onSimulate={() => void simulate()} onOptimize={() => void optimize()} />}
         {page === 'timetable' && <TimetableView key={activeWorldId} table={table?.world_id === activeWorldId ? table : undefined}
           world={snapshot} error={tableError} />}
-        {page === 'comparison' && <Comparison current={current} problem={problem} solution={solution} busy={busy} onOptimize={() => void optimize()} />}
+        {page === 'comparison' && <Comparison current={current} problem={problem} solution={solution} strategy={strategy} busy={busy} onOptimize={() => void optimize()} />}
       </main>
     </div>
   </div>;

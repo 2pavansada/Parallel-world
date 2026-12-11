@@ -1,7 +1,7 @@
 import { Check, CircleAlert, GitCompareArrows, Workflow } from 'lucide-react';
-import type { Metrics, Solution, World } from './api';
+import { strategyLabels, type Metrics, type RecoveryStrategy, type Solution, type World } from './api';
 import { affectedRecovery, assignmentChanges } from './operations';
-import { walkingDifference } from './movement';
+import { walkingComparison } from './movement';
 
 const count = new Intl.NumberFormat('en');
 const percent = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
@@ -22,8 +22,8 @@ function booking(assignment: World['assignments'][number]) {
     : 'Unscheduled';
 }
 
-export function Comparison({ current, problem, solution, busy, onOptimize }: {
-  current?: World; problem?: World; solution?: Solution; busy: boolean; onOptimize: () => void;
+export function Comparison({ current, problem, solution, strategy, busy, onOptimize }: {
+  current?: World; problem?: World; solution?: Solution; strategy: RecoveryStrategy; busy: boolean; onOptimize: () => void;
 }) {
   const optimized = solution?.optimized_world ?? undefined;
   const snapshots = [
@@ -33,7 +33,8 @@ export function Comparison({ current, problem, solution, busy, onOptimize }: {
   ];
   const recovery = affectedRecovery(problem, optimized);
   const changes = assignmentChanges(current, optimized);
-  const changeInWalking = walkingDifference(current, optimized);
+  const walking = walkingComparison(current, optimized);
+  const resultStrategy = solution?.strategy === 'minimize_walking' ? strategyLabels.minimize_walking : strategyLabels.minimize_disruption;
   return <div className="decision-dashboard">
     <div className="world-cards">{snapshots.map(({ key, label, world }) => {
       const metrics = world?.metrics;
@@ -50,12 +51,12 @@ export function Comparison({ current, problem, solution, busy, onOptimize }: {
     })}</div>
     <section className="panel detail decision-summary">
       <div className="table-header"><h2><GitCompareArrows size={18} /> Recovery decision</h2>
-        {problem && <button className="secondary" disabled={busy} onClick={onOptimize}><Workflow size={15} /> Run optimization</button>}</div>
+        {problem && <button className="secondary" disabled={busy} title={strategyLabels[strategy]} onClick={onOptimize}><Workflow size={15} /> Run optimization</button>}</div>
       {solution ? <>
         <div className={`verification ${solution.verification?.passed ? '' : 'caution'}`} role="status">
           {solution.verification?.passed ? <Check size={17} /> : <CircleAlert size={17} />}
           <strong>{solution.recovery_status === 'complete' ? 'Complete recovery verified' : solution.recovery_status === 'partial' ? 'Partial recovery verified' : 'Recovery unavailable'}</strong>
-          <span>{solution.solver_status.replaceAll('_', ' ')} · {solution.runtime_seconds.toFixed(2)} s</span>
+          <span>{resultStrategy} · {solution.solver_status.replaceAll('_', ' ')} · {solution.runtime_seconds.toFixed(2)} s</span>
         </div>
         <p>{recovery
           ? `${count.format(recovery.recovered)} of ${count.format(recovery.total)} affected sessions recovered (${percent.format(recovery.percentage)}%). ${optimized?.metrics.unscheduled_sessions ?? 0} sessions remain unscheduled.`
@@ -71,13 +72,16 @@ export function Comparison({ current, problem, solution, busy, onOptimize }: {
           return <td key={worldKey}>{value == null ? '—' : key === 'room_utilization_percent' ? percent.format(value) + '%' :
             key === 'estimated_walking_distance_m' ? percent.format(value) : count.format(value)}</td>;
         })}</tr>)}</tbody></table></div>
-      <p className="movement-note">Walking distance weights each route by cohort size. The optimizer targets disruption recovery.</p>
-      {changeInWalking != null && <p>
-        Optimized vs. Current with matching scheduled sessions · {changeInWalking > 0 ? '+' : ''}{percent.format(changeInWalking)} student-metres
+      <p className="movement-note">Walking distance weights each route by cohort size.</p>
+      {walking && <p>
+        {walking.change === 0 ? 'Walking distance is unchanged from Current World.' :
+          `${percent.format(Math.abs(walking.change))} student-metres ${walking.change < 0 ? 'less' : 'more'} than Current World` +
+            (walking.percentage == null ? '.' : ` (${percent.format(walking.percentage)}%).`)}
+        {walking.percentage == null && ' The baseline distance is zero, so a percentage is undefined.'}
       </p>}
       {problem && problem.metrics.scheduled_sessions !== current?.metrics.scheduled_sessions &&
         <p className="movement-note">The Problem World has fewer scheduled sessions. Its walking total reflects the reduced coverage.</p>}
-      {optimized && changeInWalking == null &&
+      {optimized && walking == null &&
         <p className="movement-note">A walking-distance difference requires matching scheduled sessions and complete route totals in both worlds.</p>}
     </section>
     {!!changes.length && <section className="panel detail table-panel"><h2>Assignment changes</h2>

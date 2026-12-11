@@ -13,6 +13,11 @@ export type ParseResult = Schema['ParseScenarioResponse'];
 export type Timetable = Schema['TimetableResponse'];
 export type MovementResponse = Schema['MovementResponse'];
 export type MovementTransition = Schema['MovementTransition'];
+export type RecoveryStrategy = Extract<Schema['OptimizationStrategy'], 'minimize_disruption' | 'minimize_walking'>;
+export const strategyLabels: Record<RecoveryStrategy, string> = {
+  minimize_disruption: 'Minimize Disruption',
+  minimize_walking: 'Minimize Student Walking Distance',
+};
 
 const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? '';
 
@@ -42,8 +47,8 @@ export const api = {
       campus_id: id, name: statement.trim().slice(0, 80) || 'Structured scenario', original_statement: statement.trim() || null, events,
     }),
   simulate: (id: string) => request<World>(`/scenarios/${id}/simulate`, {}),
-  optimize: (id: string, world: string) => request<Schema['StartOptimizationResponse']>(
-    '/jobs/optimize', { scenario_id: id, problem_world_id: world, strategy: 'minimize_disruption', time_limit_seconds: 30 },
+  optimize: (id: string, world: string, strategy: RecoveryStrategy) => request<Schema['StartOptimizationResponse']>(
+    '/jobs/optimize', { scenario_id: id, problem_world_id: world, strategy, time_limit_seconds: 30 },
   ),
   job: (id: string, signal: AbortSignal) => request<Job>(`/jobs/${id}`, undefined, signal),
   solution: (id: string, signal: AbortSignal) => request<Solution>(`/solutions/${id}`, undefined, signal),

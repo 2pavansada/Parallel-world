@@ -6,9 +6,10 @@ from backend.errors import ServiceError, missing
 from backend.intelligence import Intelligence
 from backend.jobs import Jobs
 from intelligence.movement import calculate_movement
+from intelligence.optimization import SUPPORTED_STRATEGIES
 from shared import api_models as api
 from shared.models import (
-    CampusDataset, CampusGenerationConfig, OptimizationStrategy, Scenario, ScenarioStatus, World, WorldType,
+    CampusDataset, CampusGenerationConfig, Scenario, ScenarioStatus, World, WorldType,
     validate_event_targets,
 )
 from shared.movement import MovementQuery, MovementResponse
@@ -126,8 +127,8 @@ class BackendService:
         problem = self.repository.world(body.problem_world_id)
         if problem.world_type != WorldType.PROBLEM or problem.scenario_id != scenario.id:
             raise ServiceError(409, "INVALID_PROBLEM_WORLD", "Select the scenario's Problem World.")
-        if body.strategy != OptimizationStrategy.MINIMIZE_DISRUPTION:
-            raise ServiceError(400, "UNSUPPORTED_STRATEGY", "Only minimize_disruption is enabled.")
+        if body.strategy not in SUPPORTED_STRATEGIES:
+            raise ServiceError(400, "UNSUPPORTED_STRATEGY", "Choose Minimize Disruption or Minimize Student Walking Distance.")
         engine = self._engine()
         if not engine.optimization_available:
             raise ServiceError(503, "OPTIMIZATION_UNAVAILABLE", "The optimization solver is unavailable.")

@@ -11,10 +11,7 @@ from shared.movement import (
 )
 
 
-def shortest_path(adjacency, origin: str, destination: str) -> tuple[tuple[str, float], ...]:
-    """Return node IDs and cumulative edge weights, or an empty path."""
-    if origin not in adjacency or destination not in adjacency:
-        return ()
+def _dijkstra(adjacency, origin: str, destination: str | None = None):
     queue = [(0.0, origin)]
     distances = {origin: 0.0}
     previous = {}
@@ -23,18 +20,55 @@ def shortest_path(adjacency, origin: str, destination: str) -> tuple[tuple[str, 
         if distance != distances[node]:
             continue
         if node == destination:
-            path = [(node, distance)]
-            while node != origin:
-                node = previous[node]
-                path.append((node, distances[node]))
-            return tuple(reversed(path))
+            break
         for neighbor, weight in adjacency[node]:
             candidate = distance + weight
             if candidate < distances.get(neighbor, float("inf")):
                 distances[neighbor] = candidate
                 previous[neighbor] = node
                 heappush(queue, (candidate, neighbor))
-    return ()
+    return distances, previous
+
+
+def shortest_path(adjacency, origin: str, destination: str) -> tuple[tuple[str, float], ...]:
+    """Return node IDs and cumulative edge weights, or an empty path."""
+    if origin not in adjacency or destination not in adjacency:
+        return ()
+    distances, previous = _dijkstra(adjacency, origin, destination)
+    if destination not in distances:
+        return ()
+    node = destination
+    path = [(node, distances[node])]
+    while node != origin:
+        node = previous[node]
+        path.append((node, distances[node]))
+    return tuple(reversed(path))
+
+
+def _adjacency(campus: CampusDataset) -> dict[str, list[tuple[str, float]]]:
+    adjacency = {node.id: [] for node in campus.navigation_graph.nodes}
+    for edge in campus.navigation_graph.edges:
+        adjacency[edge.source].append((edge.target, edge.distance_m))
+        adjacency[edge.target].append((edge.source, edge.distance_m))
+    return adjacency
+
+
+def room_distances(campus: CampusDataset) -> dict[str, dict[str, float]]:
+    """Compute each door's distances once. Disconnected pairs are absent."""
+    adjacency = _adjacency(campus)
+    by_door = {
+        door: _dijkstra(adjacency, door)[0]
+        for door in {room.door_node_id for room in campus.rooms} & adjacency.keys()
+    }
+    result = {}
+    for origin in campus.rooms:
+        distances = by_door.get(origin.door_node_id, {})
+        result[origin.id] = {
+            destination.id: 0.0 if origin.id == destination.id else distances[destination.door_node_id]
+            for destination in campus.rooms
+            if origin.id == destination.id or destination.door_node_id in distances
+        }
+    return result
 
 
 def summarize(transitions: list[MovementTransition], omitted: int) -> MovementSummary:
@@ -64,10 +98,7 @@ def calculate_movement(
     slots = {slot.id: slot for slot in campus.time_slots}
     slot_by_period = {(slot.day, slot.period): slot for slot in campus.time_slots}
     nodes = {node.id: node for node in campus.navigation_graph.nodes}
-    adjacency = {node: [] for node in nodes}
-    for edge in campus.navigation_graph.edges:
-        adjacency[edge.source].append((edge.target, edge.distance_m))
-        adjacency[edge.target].append((edge.source, edge.distance_m))
+    adjacency = _adjacency(campus)
     path_for = cache(lambda origin, destination: shortest_path(adjacency, origin, destination))
     by_day = defaultdict(list)
     originals = defaultdict(list)

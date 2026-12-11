@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 from uuid import uuid4
 
 from intelligence.schedule import compute_metrics, detect_conflicts, occupied_slots
+from intelligence.walking import minimize_walking_rooms
 from shared.models import (
     Assignment, CampusDataset, ConflictCategory, OptimizationSolution, OptimizationStrategy,
     RecoveryStatus, ResourceType, ScheduledAssignment, SolverStatus, UnscheduledAssignment,
@@ -20,6 +21,7 @@ if TYPE_CHECKING:
 
 logger = logging.getLogger(__name__)
 SOLVER_SEED = 2026
+SUPPORTED_STRATEGIES = {OptimizationStrategy.MINIMIZE_DISRUPTION, OptimizationStrategy.MINIMIZE_WALKING}
 
 
 class BudgetExpired(Exception):
@@ -239,8 +241,8 @@ def optimize(
     started = monotonic()
     deadline = started + time_limit_seconds
     search_deadline = deadline - min(0.05, time_limit_seconds * 0.05)
-    if strategy != OptimizationStrategy.MINIMIZE_DISRUPTION:
-        raise ValueError("Only minimize_disruption is enabled")
+    if strategy not in SUPPORTED_STRATEGIES:
+        raise ValueError("Unsupported optimization strategy")
     if problem.world_type != WorldType.PROBLEM or problem.scenario_id is None:
         raise ValueError("Optimization requires a Problem World")
     problem.validate_against_campus(campus)
@@ -296,15 +298,27 @@ def optimize(
     recovery = RecoveryStatus.UNAVAILABLE
     if best is not None:
         assignments = best.assignments
+        if strategy == OptimizationStrategy.MINIMIZE_WALKING:
+            assignments, objective = minimize_walking_rooms(campus, problem, assignments, search_deadline, SOLVER_SEED)
+            checked = verify_assignments(campus, problem, assignments)
+            if not checked.passed or checked.unresolved_session_ids != verification.unresolved_session_ids:
+                raise ValueError("Walking-distance candidate failed independent verification")
+            verification = checked
+            # The room subproblem keeps recovered starts fixed and prunes room choices.
+            if best.status == SolverStatus.OPTIMAL:
+                best = SearchResult(SolverStatus.FEASIBLE, assignments)
         historical = tuple(f for f in problem.conflicts if f.category == ConflictCategory.DISRUPTION_IMPACT)
         active = detect_conflicts(campus, assignments, problem.resource_effects)
+        metrics = compute_metrics(campus, assignments, active, problem.resource_effects, len(problem.affected_session_ids))
+        if strategy == OptimizationStrategy.MINIMIZE_WALKING:
+            metrics = metrics.model_copy(update={"estimated_walking_distance_m": objective})
         optimized = World(
             id=f"world-{uuid4().hex}", campus_id=campus.campus.id, scenario_id=problem.scenario_id,
             parent_world_id=problem.id, world_type=WorldType.OPTIMIZED, dataset_kind=problem.dataset_kind,
             events=problem.events, resource_effects=problem.resource_effects, assignments=assignments,
             affected_session_ids=problem.affected_session_ids, unresolved_session_ids=verification.unresolved_session_ids,
             conflicts=historical + active,
-            metrics=compute_metrics(campus, assignments, active, problem.resource_effects, len(problem.affected_session_ids)),
+            metrics=metrics,
             created_at=datetime.now(UTC),
         )
         optimized.validate_parent(problem)

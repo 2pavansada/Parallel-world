@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, Check, CircleAlert, ListChecks, Workflow, X } from 'lucide-react';
-import type { Layout, ParseResult, Solution, World } from './api';
+import { strategyLabels, type Layout, type ParseResult, type RecoveryStrategy, type Solution, type World } from './api';
 
 type Event = ParseResult['events'][number];
 type Kind = Event['type'];
@@ -27,6 +27,8 @@ interface Props {
   onParse: () => void;
   onSimulate: () => void;
   onOptimize: () => void;
+  strategy: RecoveryStrategy;
+  setStrategy: (strategy: RecoveryStrategy) => void;
 }
 
 export function ScenarioStudio(props: Props) {
@@ -50,7 +52,7 @@ export function ScenarioStudio(props: Props) {
   ];
 
   function addEvent() {
-    if (!target.trim() || !weekdays.length || !periods.length) return;
+    if (busy || !layout || !target.trim() || !weekdays.length || !periods.length) return;
     const base = { id: `event-${crypto.randomUUID()}`, target_id: target.trim(), days: weekdays, periods };
     const event = kind === 'floor_closure' ? { ...base, type: kind, floor_number: floor }
       : kind === 'capacity_reduction' ? { ...base, type: kind, new_capacity: capacity } : { ...base, type: kind };
@@ -68,9 +70,9 @@ export function ScenarioStudio(props: Props) {
       </div>
       {input === 'text' ? <form onSubmit={(event) => { event.preventDefault(); props.onParse(); }}>
         <label htmlFor="statement">Describe the disruption</label>
-        <textarea id="statement" rows={4} value={statement} onChange={(event) => setStatement(event.target.value)} />
+        <textarea id="statement" rows={4} disabled={busy} value={statement} onChange={(event) => setStatement(event.target.value)} />
         <div className="template-list" aria-label="Scenario templates">
-          {templates.map((template) => <button key={template.label} className="chip" type="button"
+          {templates.map((template) => <button key={template.label} disabled={busy} className="chip" type="button"
             onClick={() => setStatement(template.text)}>{template.label}</button>)}
         </div>
         <div className="form-actions studio-actions"><small>Rule-based interpretation</small>
@@ -121,6 +123,12 @@ export function ScenarioStudio(props: Props) {
               {[...new Set(problem.resource_effects.map((effect) => effect.resource_id))].map((id) => <li key={id}>{id}</li>)}</ul></details>
           <button className="secondary" disabled={busy} onClick={props.onOptimize}>Run optimization</button>
         </div>}
+        <label className="strategy-control">Optimization strategy
+          <select value={props.strategy} disabled={busy} onChange={event => props.setStrategy(event.target.value as RecoveryStrategy)}>
+            {Object.entries(strategyLabels).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
+        <p className="movement-note">Both strategies recover sessions first.</p>
       </section>
     </div>
   </>;

@@ -4,12 +4,14 @@ import pytest
 
 import intelligence.optimization as optimization
 from intelligence.engine import CampusIntelligence
+from intelligence.movement import calculate_movement, room_distances
 from intelligence.schedule import compute_metrics
 from shared.models import (
     CampusDataset, CampusGenerationConfig, OptimizationStrategy, Scenario, SolverStatus, World,
 )
 
 STRATEGY = OptimizationStrategy.MINIMIZE_DISRUPTION
+WALKING = OptimizationStrategy.MINIMIZE_WALKING
 
 
 @pytest.fixture(scope="module")
@@ -174,5 +176,94 @@ def test_invalid_candidate_is_rejected_and_booking_conflict_reported(monkeypatch
 def test_unsupported_strategy_rejected_before_search(sample):
     campus, current = constrained_campus(sample)
     problem = problem_for(campus, current, "Close room A-104 on Monday during period 2.")
-    with pytest.raises(ValueError, match="Only minimize_disruption"):
-        optimization.optimize(campus, problem, OptimizationStrategy.MINIMIZE_WALKING, 3)
+    with pytest.raises(ValueError, match="Unsupported optimization strategy"):
+        optimization.optimize(campus, problem, OptimizationStrategy.BALANCE_UTILIZATION, 3)
+
+
+def test_walking_strategy_moves_unaffected_lecture_to_reduce_weighted_distance(solver, sample):
+    data = sample("campus")
+    data["rooms"].append({
+        **data["rooms"][0], "id": "room-a-105", "room_code": "A-105", "door_node_id": "node-a-105",
+        "rect": {"x": 10, "y": 12, "width": 10, "depth": 8},
+    })
+    data["navigation_graph"]["nodes"].append({
+        **data["navigation_graph"]["nodes"][2], "id": "node-a-105", "x": 7, "y": 12,
+    })
+    data["navigation_graph"]["edges"].extend([
+        {"source": "node-a-104", "target": "node-a-105", "distance_m": 2},
+        {"source": "node-a-101", "target": "node-a-105", "distance_m": 50},
+    ])
+    campus, current = constrained_campus(lambda _: data)
+    # The closure does not affect either baseline assignment.
+    problem = problem_for(campus, current, "Close room A-101 on Monday during period 1.")
+    before = current.model_dump_json(), problem.model_dump_json()
+    result = optimization.optimize(campus, problem, WALKING, 5)
+    recovered = result.optimized_world
+    assert result.recovery_status == "complete" and result.solver_status == "feasible"
+    assert result.verification.passed and result.verification.hard_violations == 0
+    assert not problem.affected_session_ids
+    assert recovered.assignments[0] == current.assignments[0]
+    assert recovered.assignments[1].room_id == "room-a-105"
+    assert calculate_movement(campus, current).weekly.student_distance_m == 252
+    movement = calculate_movement(campus, recovered)
+    assert movement.weekly.student_distance_m == result.objective_value == 126
+    assert len(movement.transitions) == 1 and movement.transitions[0].origin_end_time == "11:00"
+    assert recovered.resource_effects == problem.resource_effects
+    assert before == (current.model_dump_json(), problem.model_dump_json())
+
+
+@pytest.mark.parametrize(("statement", "status", "count"), [
+    ("Close room A-104 on Monday.", "partial", 1),
+    ("Close all academic buildings for the entire academic week.", "unavailable", 0),
+])
+def test_walking_does_not_drop_sessions_for_a_better_distance(solver, sample, statement, status, count):
+    campus, current = constrained_campus(sample)
+    problem = problem_for(campus, current, statement)
+    result = optimization.optimize(campus, problem, WALKING, 5)
+    assert result.recovery_status == status and result.objective_value is None
+    if count:
+        assert result.optimized_world.metrics.scheduled_sessions == count
+        assert result.verification.hard_violations == 0
+    else:
+        assert result.solver_status == "infeasible"
+        assert result.optimized_world is None
+
+
+def test_unreachable_walking_route_preserves_feasible_recovery(solver, sample):
+    campus, current = constrained_campus(sample)
+    campus = campus.model_copy(update={
+        "navigation_graph": campus.navigation_graph.model_copy(update={"edges": ()}),
+    })
+    problem = problem_for(campus, current, "Close room A-101 on Monday during period 1.")
+    solution = optimization.optimize(campus, problem, WALKING, 5)
+    assert solution.recovery_status == "complete"
+    assert solution.objective_value is None
+    assert solution.verification.passed
+    assert calculate_movement(campus, solution.optimized_world).weekly.distance_status == "incomplete_routes"
+
+
+def test_walking_keeps_same_room_transition_at_zero(solver, sample):
+    data = sample("campus")
+    data["sessions"][1]["required_room_type"] = "lab"
+    data["baseline_assignments"][1]["room_id"] = "room-a-104"
+    campus, current = constrained_campus(lambda _: data)
+    problem = problem_for(campus, current, "Close room A-101 on Monday during period 1.")
+    result = optimization.optimize(campus, problem, WALKING, 5)
+    assert result.objective_value == 0
+    assert result.optimized_world.assignments == current.assignments
+    assert result.verification.passed
+
+
+def test_precomputed_cross_building_distance_matches_reported_route(generated_campus):
+    campus, current = generated_campus
+    transition = calculate_movement(campus, current).transitions[0]
+    assignments = tuple(
+        assignment.model_copy(update={"room_id": "room-b-101"})
+        if assignment.session_id == transition.destination_session_id else assignment
+        for assignment in current.assignments
+    )
+    world = current.model_copy(update={"assignments": assignments})
+    changed = next(item for item in calculate_movement(campus, world).transitions if item.id == transition.id)
+    distances = room_distances(campus)
+    assert changed.inter_building and changed.distance_m > 0
+    assert distances[changed.origin_room_id]["room-b-101"] == pytest.approx(changed.distance_m)
