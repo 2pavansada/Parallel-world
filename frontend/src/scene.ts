@@ -2,6 +2,7 @@ import * as T from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { TwinProps } from './Twin';
 import { availabilityLabel, type Availability } from './restrictions';
+import { routeOnFloor, type RoutePath } from './movement';
 
 const restrictionColor: Record<Exclude<Availability, 'available'>, string> = {
   partial: '#d89b43',
@@ -148,6 +149,38 @@ export function mountScene(host: HTMLElement, read: () => TwinProps) {
   });
 
   const point = new T.Vector3();
+  const routeMaterial = new T.LineBasicMaterial({ color: '#d1adff', depthTest: false });
+  const movementLine = new T.LineSegments(new T.BufferGeometry(), routeMaterial);
+  movementLine.renderOrder = 10;
+  const movementMarker = new T.Mesh(
+    new T.SphereGeometry(.65, 12, 8), new T.MeshBasicMaterial({ color: '#f2dfff', depthTest: false }),
+  );
+  movementMarker.renderOrder = 11;
+  scene.add(movementLine, movementMarker);
+  let previousPath: RoutePath | undefined;
+  let previousFloor = '';
+  function drawMovement() {
+    const { movement, isolated, selected, floor } = read();
+    const key = isolated ? `${selected}:${floor}` : '';
+    if (movement?.path !== previousPath || key !== previousFloor) {
+      const positions = movement ? routeOnFloor(movement.path, isolated ? selected : undefined, floor)
+        .flatMap(segment => segment.flatMap(node => [node.x, node.elevation + .35, node.y])) : [];
+      movementLine.geometry.dispose();
+      movementLine.geometry = new T.BufferGeometry();
+      movementLine.geometry.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
+      previousPath = movement?.path;
+      previousFloor = key;
+    }
+    movementLine.visible = Boolean(movement?.path.length);
+    const marker = movement?.marker;
+    const building = isolated ? layout.buildings.find(item => item.id === selected) : undefined;
+    movementMarker.visible = Boolean(marker && (!building || (
+      marker.x >= building.origin.x && marker.x <= building.origin.x + building.width
+      && marker.y >= building.origin.y && marker.y <= building.origin.y + building.depth
+      && Math.abs(marker.elevation - (floor - 1) * building.floor_height) < .01
+    )));
+    if (marker) movementMarker.position.set(marker.x, marker.elevation + .7, marker.y);
+  }
   function draw() {
     const { selected, selectedRoom, availability, floor, isolated, world } = read();
     const accents = { current: '#7ce4fd', problem: '#ffd094', optimized: '#93f4bc' };
@@ -188,6 +221,7 @@ export function mountScene(host: HTMLElement, read: () => TwinProps) {
       item.label.textContent = status === 'available' ? location : `${location} · ${availabilityLabel[status]}`;
     }
     trees.visible = !isolated;
+    drawMovement();
     renderer.render(scene, camera);
   }
 

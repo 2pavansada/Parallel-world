@@ -907,6 +907,354 @@
         "type": "object"
       },
       "JsonValue": {},
+      "MovementCohort": {
+        "additionalProperties": false,
+        "properties": {
+          "department_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Department Id",
+            "type": "string"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "student_count": {
+            "minimum": 0.0,
+            "title": "Student Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "department_id",
+          "name",
+          "student_count"
+        ],
+        "title": "MovementCohort",
+        "type": "object"
+      },
+      "MovementDay": {
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "$ref": "#/components/schemas/Weekday"
+          },
+          "summary": {
+            "$ref": "#/components/schemas/MovementSummary"
+          }
+        },
+        "required": [
+          "day",
+          "summary"
+        ],
+        "title": "MovementDay",
+        "type": "object"
+      },
+      "MovementResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "cohort_id": {
+            "anyOf": [
+              {
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cohort Id"
+          },
+          "cohorts": {
+            "items": {
+              "$ref": "#/components/schemas/MovementCohort"
+            },
+            "title": "Cohorts",
+            "type": "array"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/MovementDay"
+            },
+            "title": "Daily",
+            "type": "array"
+          },
+          "day": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Weekday"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required_sessions": {
+            "minimum": 0.0,
+            "title": "Required Sessions",
+            "type": "integer"
+          },
+          "scheduled_sessions": {
+            "minimum": 0.0,
+            "title": "Scheduled Sessions",
+            "type": "integer"
+          },
+          "transitions": {
+            "items": {
+              "$ref": "#/components/schemas/MovementTransition"
+            },
+            "title": "Transitions",
+            "type": "array"
+          },
+          "weekly": {
+            "$ref": "#/components/schemas/MovementSummary"
+          },
+          "world_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "World Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "world_id",
+          "cohort_id",
+          "day",
+          "cohorts",
+          "scheduled_sessions",
+          "required_sessions",
+          "transitions",
+          "daily",
+          "weekly"
+        ],
+        "title": "MovementResponse",
+        "type": "object"
+      },
+      "MovementSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "average_transition_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Average Transition M"
+          },
+          "distance_status": {
+            "enum": [
+              "available",
+              "no_transitions",
+              "incomplete_routes"
+            ],
+            "title": "Distance Status",
+            "type": "string"
+          },
+          "inter_building_transitions": {
+            "minimum": 0.0,
+            "title": "Inter Building Transitions",
+            "type": "integer"
+          },
+          "inter_floor_transitions": {
+            "minimum": 0.0,
+            "title": "Inter Floor Transitions",
+            "type": "integer"
+          },
+          "longest_transition_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longest Transition M"
+          },
+          "omitted_transitions": {
+            "minimum": 0.0,
+            "title": "Omitted Transitions",
+            "type": "integer"
+          },
+          "representative_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Representative Distance M"
+          },
+          "student_distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Student Distance M"
+          },
+          "transitions": {
+            "minimum": 0.0,
+            "title": "Transitions",
+            "type": "integer"
+          },
+          "unavailable_routes": {
+            "minimum": 0.0,
+            "title": "Unavailable Routes",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "transitions",
+          "unavailable_routes",
+          "omitted_transitions",
+          "inter_building_transitions",
+          "inter_floor_transitions",
+          "representative_distance_m",
+          "student_distance_m",
+          "average_transition_m",
+          "longest_transition_m",
+          "distance_status"
+        ],
+        "title": "MovementSummary",
+        "type": "object"
+      },
+      "MovementTransition": {
+        "additionalProperties": false,
+        "properties": {
+          "available_minutes": {
+            "title": "Available Minutes",
+            "type": "integer"
+          },
+          "cohort_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Cohort Id",
+            "type": "string"
+          },
+          "cohort_size": {
+            "minimum": 0.0,
+            "title": "Cohort Size",
+            "type": "integer"
+          },
+          "day": {
+            "$ref": "#/components/schemas/Weekday"
+          },
+          "destination_room_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Destination Room Id",
+            "type": "string"
+          },
+          "destination_session_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Destination Session Id",
+            "type": "string"
+          },
+          "destination_slot_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Destination Slot Id",
+            "type": "string"
+          },
+          "destination_start_time": {
+            "title": "Destination Start Time",
+            "type": "string"
+          },
+          "distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance M"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "inter_building": {
+            "title": "Inter Building",
+            "type": "boolean"
+          },
+          "inter_floor": {
+            "title": "Inter Floor",
+            "type": "boolean"
+          },
+          "origin_end_time": {
+            "title": "Origin End Time",
+            "type": "string"
+          },
+          "origin_room_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Origin Room Id",
+            "type": "string"
+          },
+          "origin_session_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Origin Session Id",
+            "type": "string"
+          },
+          "origin_slot_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Origin Slot Id",
+            "type": "string"
+          },
+          "path": {
+            "items": {
+              "$ref": "#/components/schemas/RoutePoint"
+            },
+            "title": "Path",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "routed",
+              "same_room",
+              "unreachable",
+              "missing_endpoint"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "cohort_id",
+          "cohort_size",
+          "day",
+          "origin_session_id",
+          "destination_session_id",
+          "origin_room_id",
+          "destination_room_id",
+          "origin_slot_id",
+          "destination_slot_id",
+          "origin_end_time",
+          "destination_start_time",
+          "available_minutes",
+          "path",
+          "distance_m",
+          "status",
+          "inter_building",
+          "inter_floor"
+        ],
+        "title": "MovementTransition",
+        "type": "object"
+      },
       "NavigationEdge": {
         "additionalProperties": false,
         "properties": {
@@ -1464,6 +1812,24 @@
         ],
         "title": "RoomType",
         "type": "string"
+      },
+      "RoutePoint": {
+        "additionalProperties": false,
+        "properties": {
+          "distance_from_origin_m": {
+            "title": "Distance From Origin M",
+            "type": "number"
+          },
+          "node": {
+            "$ref": "#/components/schemas/NavigationNode"
+          }
+        },
+        "required": [
+          "node",
+          "distance_from_origin_m"
+        ],
+        "title": "RoutePoint",
+        "type": "object"
       },
       "ScheduledAssignment": {
         "additionalProperties": false,
@@ -3241,6 +3607,129 @@
           }
         },
         "summary": "Get Solution"
+      }
+    },
+    "/api/worlds/{world_id}/movement": {
+      "get": {
+        "operationId": "movement_api_worlds__world_id__movement_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "world_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "World Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cohort_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cohort Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Weekday"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Day"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MovementResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Movement"
       }
     },
     "/api/worlds/{world_id}/timetable": {

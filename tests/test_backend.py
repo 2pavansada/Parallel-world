@@ -330,7 +330,7 @@ def test_openapi_matches_registered_routes(config):
     from shared.export_schemas import DEFAULT_OUTPUT, schema_text
 
     schema = create_app(config).openapi()
-    assert len(schema["paths"]) == 13
+    assert len(schema["paths"]) == 14
     assert DEFAULT_OUTPUT.with_name("api-contract.json").read_text(encoding="utf-8") == schema_text(schema)
     response = schema["paths"]["/api/campus/generate"]["post"]["responses"]
     assert response["503"]["content"]["application/json"]["schema"]["$ref"].endswith("/ErrorResponse")
@@ -351,6 +351,17 @@ def test_default_api_runs_real_intelligence_and_persists_worlds(config):
         assert len(layout["navigation_graph"]["nodes"]) == 188
         current = (await client.get(campus_url + "/current")).json()
         assert current["metrics"]["scheduled_sessions"] == 240
+        movement_url = f'/api/worlds/{current["id"]}/movement'
+        movement = (await client.get(movement_url)).json()
+        assert movement["weekly"]["transitions"] == 160
+        assert movement["weekly"]["student_distance_m"] == current["metrics"]["estimated_walking_distance_m"]
+        filtered = await client.get(movement_url, params={"cohort_id": "cohort-cse-y1", "day": "monday"})
+        assert filtered.status_code == 200
+        assert filtered.json()["transitions"]
+        assert all(row["day"] == "monday" and row["cohort_id"] == "cohort-cse-y1"
+                   for row in filtered.json()["transitions"])
+        assert (await client.get(movement_url, params={"day": "sunday"})).status_code == 422
+        assert (await client.get(movement_url, params={"cohort_id": "unknown"})).status_code == 404
         parsed = await client.post("/api/scenarios/parse", json={
             "campus_id": campus_id, "statement": "Close floor 2 of building B on Tuesday and Wednesday.",
         })
@@ -435,6 +446,9 @@ def test_default_api_optimization(config, solver_available, monkeypatch):
         optimized = solution["optimized_world"]
         assert optimized["affected_session_ids"] == problem["affected_session_ids"]
         assert optimized["metrics"]["scheduled_sessions"] == 240
+        movement = (await client.get(f'/api/worlds/{optimized["id"]}/movement')).json()
+        assert movement["weekly"]["student_distance_m"] == optimized["metrics"]["estimated_walking_distance_m"]
+        assert movement["scheduled_sessions"] == 240
         timetable = await client.get(f'/api/worlds/{optimized["id"]}/timetable')
         assert timetable.status_code == 200 and len(timetable.json()["rows"]) == 240
         compared = await client.get(f"/api/scenarios/{scenario_id}/comparison")

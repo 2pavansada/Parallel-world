@@ -208,6 +208,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/worlds/{world_id}/movement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Movement */
+        get: operations["movement_api_worlds__world_id__movement_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/worlds/{world_id}/timetable": {
         parameters: {
             query?: never;
@@ -571,6 +588,108 @@ export interface components {
             status: components["schemas"]["JobStatus"];
         };
         JsonValue: unknown;
+        /** MovementCohort */
+        MovementCohort: {
+            /** Department Id */
+            department_id: string;
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Student Count */
+            student_count: number;
+        };
+        /** MovementDay */
+        MovementDay: {
+            day: components["schemas"]["Weekday"];
+            summary: components["schemas"]["MovementSummary"];
+        };
+        /** MovementResponse */
+        MovementResponse: {
+            /** Cohort Id */
+            cohort_id: string | null;
+            /** Cohorts */
+            cohorts: components["schemas"]["MovementCohort"][];
+            /** Daily */
+            daily: components["schemas"]["MovementDay"][];
+            day: components["schemas"]["Weekday"] | null;
+            /** Required Sessions */
+            required_sessions: number;
+            /** Scheduled Sessions */
+            scheduled_sessions: number;
+            /** Transitions */
+            transitions: components["schemas"]["MovementTransition"][];
+            weekly: components["schemas"]["MovementSummary"];
+            /** World Id */
+            world_id: string;
+        };
+        /** MovementSummary */
+        MovementSummary: {
+            /** Average Transition M */
+            average_transition_m: number | null;
+            /**
+             * Distance Status
+             * @enum {string}
+             */
+            distance_status: "available" | "no_transitions" | "incomplete_routes";
+            /** Inter Building Transitions */
+            inter_building_transitions: number;
+            /** Inter Floor Transitions */
+            inter_floor_transitions: number;
+            /** Longest Transition M */
+            longest_transition_m: number | null;
+            /** Omitted Transitions */
+            omitted_transitions: number;
+            /** Representative Distance M */
+            representative_distance_m: number | null;
+            /** Student Distance M */
+            student_distance_m: number | null;
+            /** Transitions */
+            transitions: number;
+            /** Unavailable Routes */
+            unavailable_routes: number;
+        };
+        /** MovementTransition */
+        MovementTransition: {
+            /** Available Minutes */
+            available_minutes: number;
+            /** Cohort Id */
+            cohort_id: string;
+            /** Cohort Size */
+            cohort_size: number;
+            day: components["schemas"]["Weekday"];
+            /** Destination Room Id */
+            destination_room_id: string;
+            /** Destination Session Id */
+            destination_session_id: string;
+            /** Destination Slot Id */
+            destination_slot_id: string;
+            /** Destination Start Time */
+            destination_start_time: string;
+            /** Distance M */
+            distance_m: number | null;
+            /** Id */
+            id: string;
+            /** Inter Building */
+            inter_building: boolean;
+            /** Inter Floor */
+            inter_floor: boolean;
+            /** Origin End Time */
+            origin_end_time: string;
+            /** Origin Room Id */
+            origin_room_id: string;
+            /** Origin Session Id */
+            origin_session_id: string;
+            /** Origin Slot Id */
+            origin_slot_id: string;
+            /** Path */
+            path: components["schemas"]["RoutePoint"][];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "routed" | "same_room" | "unreachable" | "missing_endpoint";
+        };
         /** NavigationEdge */
         NavigationEdge: {
             /** Distance M */
@@ -738,6 +857,12 @@ export interface components {
          * @enum {string}
          */
         RoomType: "lecture" | "lab" | "seminar";
+        /** RoutePoint */
+        RoutePoint: {
+            /** Distance From Origin M */
+            distance_from_origin_m: number;
+            node: components["schemas"]["NavigationNode"];
+        };
         /** ScheduledAssignment */
         ScheduledAssignment: {
             /** Faculty Id */
@@ -1821,6 +1946,85 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OptimizationSolution"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    movement_api_worlds__world_id__movement_get: {
+        parameters: {
+            query?: {
+                cohort_id?: string | null;
+                day?: components["schemas"]["Weekday"] | null;
+            };
+            header?: never;
+            path: {
+                world_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MovementResponse"];
                 };
             };
             /** @description Bad Request */

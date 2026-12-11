@@ -2,14 +2,24 @@ from datetime import UTC, datetime
 from uuid import uuid4
 
 from backend.database import Repository
-from backend.errors import ServiceError
+from backend.errors import ServiceError, missing
 from backend.intelligence import Intelligence
 from backend.jobs import Jobs
+from intelligence.movement import calculate_movement
 from shared import api_models as api
 from shared.models import (
-    CampusGenerationConfig, OptimizationStrategy, Scenario, ScenarioStatus, WorldType,
+    CampusDataset, CampusGenerationConfig, OptimizationStrategy, Scenario, ScenarioStatus, World, WorldType,
     validate_event_targets,
 )
+from shared.movement import MovementQuery, MovementResponse
+
+
+def with_walking_distance(campus: CampusDataset, world: World) -> World:
+    # Derive metrics at the API boundary so historical worlds need no migration.
+    distance = calculate_movement(campus, world).weekly.student_distance_m
+    return world.model_copy(update={"metrics": world.metrics.model_copy(update={
+        "estimated_walking_distance_m": distance,
+    })})
 
 
 class BackendService:
@@ -17,6 +27,25 @@ class BackendService:
         self.repository = repository
         self.jobs = jobs
         self.intelligence = intelligence
+
+    def current(self, campus_id: str) -> World:
+        return with_walking_distance(self.repository.campus(campus_id), self.repository.current(campus_id))
+
+    def solution(self, solution_id: str) -> api.OptimizationSolutionResponse:
+        solution = self.repository.solution(solution_id)
+        world = solution.optimized_world
+        if world is None:
+            return solution
+        return solution.model_copy(update={
+            "optimized_world": with_walking_distance(self.repository.campus(world.campus_id), world),
+        })
+
+    def movement(self, world_id: str, query: MovementQuery) -> MovementResponse:
+        world = self.repository.world(world_id)
+        campus = self.repository.campus(world.campus_id)
+        if query.cohort_id is not None and not any(cohort.id == query.cohort_id for cohort in campus.cohorts):
+            raise missing("Cohort")
+        return calculate_movement(campus, world, query)
 
     def _engine(self) -> Intelligence:
         if self.intelligence is None:
@@ -80,7 +109,7 @@ class BackendService:
         scenario = self.repository.scenario(scenario_id)
         existing = self.repository.problem(scenario_id)
         if existing is not None:
-            return existing
+            return with_walking_distance(self.repository.campus(existing.campus_id), existing)
         if scenario.status != ScenarioStatus.CONFIRMED:
             raise ServiceError(409, "SCENARIO_NOT_CONFIRMED", "Confirm the scenario before simulation.")
         engine = self._engine()
@@ -90,7 +119,7 @@ class BackendService:
         problem.validate_against_campus(dataset)
         if problem.scenario_id != scenario_id or problem.events != scenario.events:
             raise ValueError("Problem World does not match the confirmed scenario")
-        return self.repository.save_problem(problem)
+        return with_walking_distance(dataset, self.repository.save_problem(problem))
 
     def optimize(self, body: api.StartOptimizationRequest) -> api.StartOptimizationResponse:
         scenario = self.repository.scenario(body.scenario_id)
@@ -144,12 +173,14 @@ class BackendService:
             raise ServiceError(409, "PROBLEM_WORLD_REQUIRED", "Simulate the scenario before comparing worlds.")
         current = self.repository.world(problem.parent_world_id)
         optimized = solution.optimized_world if solution else None
+        campus = self.repository.campus(problem.campus_id)
         return api.WorldComparison(
             scenario_id=scenario_id, solution_id=solution.solution_id if solution else None,
             current_world_id=current.id, problem_world_id=problem.id,
             optimized_world_id=optimized.id if optimized else None,
-            current_metrics=current.metrics, problem_metrics=problem.metrics,
-            optimized_metrics=optimized.metrics if optimized else None,
+            current_metrics=with_walking_distance(campus, current).metrics,
+            problem_metrics=with_walking_distance(campus, problem).metrics,
+            optimized_metrics=with_walking_distance(campus, optimized).metrics if optimized else None,
             verification_status=solution.recovery_status if solution else None,
         )
 

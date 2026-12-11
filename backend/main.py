@@ -17,6 +17,7 @@ from backend.service import BackendService
 from intelligence.engine import CampusIntelligence
 from shared import api_models as api
 from shared.models import Identifier
+from shared.movement import MovementQuery, MovementResponse
 
 logger = logging.getLogger(__name__)
 EntityId = Annotated[Identifier, Path()]
@@ -98,7 +99,7 @@ def create_app(settings: Settings | None = None, intelligence: Intelligence | No
 
     @app.get("/api/campus/{campus_id}/current")
     def current_world(request: Request, campus_id: EntityId) -> api.CurrentWorldResponse:
-        return service(request).repository.current(campus_id)
+        return service(request).current(campus_id)
 
     @app.post("/api/scenarios/parse")
     def parse_scenario(request: Request, body: api.ParseScenarioRequest) -> api.ParseScenarioResponse:
@@ -124,7 +125,7 @@ def create_app(settings: Settings | None = None, intelligence: Intelligence | No
 
     @app.get("/api/solutions/{solution_id}")
     def get_solution(request: Request, solution_id: EntityId) -> api.OptimizationSolutionResponse:
-        return service(request).repository.solution(solution_id)
+        return service(request).solution(solution_id)
 
     @app.get("/api/scenarios/{scenario_id}/comparison")
     def compare_worlds(
@@ -137,6 +138,12 @@ def create_app(settings: Settings | None = None, intelligence: Intelligence | No
         request: Request, world_id: EntityId, query: Annotated[api.TimetableQuery, Query()],
     ) -> api.TimetableResponse:
         return service(request).timetable(world_id, query)
+
+    @app.get("/api/worlds/{world_id}/movement")
+    def movement(
+        request: Request, world_id: EntityId, query: Annotated[MovementQuery, Query()],
+    ) -> MovementResponse:
+        return service(request).movement(world_id, query)
 
     return app
 

@@ -1,6 +1,7 @@
 import { Check, CircleAlert, GitCompareArrows, Workflow } from 'lucide-react';
 import type { Metrics, Solution, World } from './api';
 import { affectedRecovery, assignmentChanges } from './operations';
+import { walkingDifference } from './movement';
 
 const count = new Intl.NumberFormat('en');
 const percent = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
@@ -12,6 +13,7 @@ const measures: { label: string; key: keyof Metrics }[] = [
   { label: 'Start-slot changes', key: 'slot_changes' },
   { label: 'Faculty changes', key: 'faculty_changes' },
   { label: 'Room utilization', key: 'room_utilization_percent' },
+  { label: 'Estimated walking distance (student-metres)', key: 'estimated_walking_distance_m' },
 ];
 
 function booking(assignment: World['assignments'][number]) {
@@ -31,6 +33,7 @@ export function Comparison({ current, problem, solution, busy, onOptimize }: {
   ];
   const recovery = affectedRecovery(problem, optimized);
   const changes = assignmentChanges(current, optimized);
+  const changeInWalking = walkingDifference(current, optimized);
   return <div className="decision-dashboard">
     <div className="world-cards">{snapshots.map(({ key, label, world }) => {
       const metrics = world?.metrics;
@@ -65,8 +68,17 @@ export function Comparison({ current, problem, solution, busy, onOptimize }: {
       <div className="table-scroll"><table><thead><tr><th>Metric</th>{snapshots.map(({label}) => <th key={label}>{label}</th>)}</tr></thead>
         <tbody>{measures.map(({ label, key }) => <tr key={key}><th scope="row">{label}</th>{snapshots.map(({key: worldKey, world}) => {
           const value = world?.metrics[key];
-          return <td key={worldKey}>{value == null ? '—' : key === 'room_utilization_percent' ? percent.format(value) + '%' : count.format(value)}</td>;
+          return <td key={worldKey}>{value == null ? '—' : key === 'room_utilization_percent' ? percent.format(value) + '%' :
+            key === 'estimated_walking_distance_m' ? percent.format(value) : count.format(value)}</td>;
         })}</tr>)}</tbody></table></div>
+      <p className="movement-note">Walking distance weights each route by cohort size. The optimizer targets disruption recovery.</p>
+      {changeInWalking != null && <p>
+        Optimized vs. Current with matching scheduled sessions · {changeInWalking > 0 ? '+' : ''}{percent.format(changeInWalking)} student-metres
+      </p>}
+      {problem && problem.metrics.scheduled_sessions !== current?.metrics.scheduled_sessions &&
+        <p className="movement-note">The Problem World has fewer scheduled sessions. Its walking total reflects the reduced coverage.</p>}
+      {optimized && changeInWalking == null &&
+        <p className="movement-note">A walking-distance difference requires matching scheduled sessions and complete route totals in both worlds.</p>}
     </section>
     {!!changes.length && <section className="panel detail table-panel"><h2>Assignment changes</h2>
       <div className="table-scroll"><table><thead><tr><th>Session</th><th>Baseline assignment</th><th>Recovered assignment</th></tr></thead>

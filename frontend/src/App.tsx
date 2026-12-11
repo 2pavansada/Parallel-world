@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity, ArrowRight, ArrowUpRight, Box, Building2, CalendarDays, Maximize2, Minimize2, PanelLeftClose, PanelLeftOpen,
   ChevronDown, ChevronRight, CircleAlert, Crosshair, GitCompareArrows, Layers3, LoaderCircle,
-  Map, ScanLine, SlidersHorizontal, Users, Workflow,
+  Map, Route, ScanLine, SlidersHorizontal, Users, Workflow,
 } from 'lucide-react';
 import { api, type Layout, type ParseResult, type Room, type Solution, type Summary, type Timetable, type World } from './api';
 import { Twin } from './Twin';
@@ -10,11 +10,14 @@ import { ScenarioStudio } from './ScenarioStudio';
 import { TimetableView } from './TimetableView';
 import { Comparison } from './Comparison';
 import { availabilityLabel, campusAvailability } from './restrictions';
+import { MovementExplorer } from './MovementExplorer';
+import type { MovementOverlay } from './movement';
 
-type Page = 'twin' | 'scenarios' | 'timetable' | 'comparison';
+type Page = 'twin' | 'scenarios' | 'timetable' | 'comparison' | 'movement';
 type WorldKey = 'current' | 'problem' | 'optimized';
 const navigation = [
   { id: 'twin', label: 'Digital twin', icon: Box },
+  { id: 'movement', label: 'Movement Explorer', icon: Route },
   { id: 'scenarios', label: 'Scenarios', icon: Workflow },
   { id: 'timetable', label: 'Timetable', icon: CalendarDays },
   { id: 'comparison', label: 'Comparison', icon: GitCompareArrows },
@@ -56,6 +59,7 @@ export function App() {
   const [connected, setConnected] = useState<boolean | null>(null);
   const [collapsed, setCollapsed] = useState(false);
   const [isolated, setIsolated] = useState(false);
+  const [movement, setMovement] = useState<MovementOverlay>();
   const [full, setFull] = useState(false);
   const [expandedViewer, setExpandedViewer] = useState(false);
   const viewer = useRef<HTMLElement>(null);
@@ -239,10 +243,11 @@ export function App() {
       <main className="content">
         <div className="page-heading">
           <div><span className="eyebrow"><ScanLine size={15} /> CAMPUS OPERATIONS</span>
-            <h1>{page === 'twin' ? 'Campus digital twin' : page === 'scenarios' ? 'Disruption scenarios' : page === 'timetable' ? 'Campus timetable' : 'World comparison'}</h1>
+            <h1>{page === 'twin' ? 'Campus digital twin' : page === 'scenarios' ? 'Disruption scenarios' : page === 'timetable' ? 'Campus timetable' : page === 'movement' ? 'Movement Explorer' : 'World comparison'}</h1>
             <p>{page === 'twin' ? 'Inspect campus resources and trace the impact of operational disruptions.' :
               page === 'scenarios' ? 'Define a disruption, review its scope, and simulate its impact.' :
-              page === 'timetable' ? 'Inspect the session assignments for the selected world.' : 'Review baseline, disruption, and recovery outcomes from the engine.'}</p>
+              page === 'timetable' ? 'Inspect the session assignments for the selected world.' :
+              page === 'movement' ? 'Explore timetable-based cohort routes across the campus.' : 'Review baseline, disruption, and recovery outcomes from the engine.'}</p>
           </div>
           <button className="primary" disabled={busy} onClick={() => { setStatement(''); setParsed(undefined); setPage('scenarios'); }}><Workflow size={16} /> New scenario <ArrowUpRight size={15} /></button>
         </div>
@@ -257,7 +262,7 @@ export function App() {
         </div>
 
         <div className="world-context"><span>{worldLabel.detail}</span>{snapshot && <span>{snapshot.metrics.scheduled_sessions} scheduled · {snapshot.metrics.unscheduled_sessions} unresolved</span>}</div>
-        {page === 'twin' && <div className="operations">
+        {(page === 'twin' || page === 'movement') && <div className="operations">
           <section ref={viewer} className={expandedViewer ? 'viewer panel expanded-viewer' : 'viewer panel'} aria-label="Campus model">
             <header className="panel-header">
               <div className="panel-label"><Box size={18} /><div><h2>Campus model</h2><small>{summary?.name ?? 'Campus geometry'}</small></div></div>
@@ -281,8 +286,9 @@ export function App() {
             <div className="viewport">
               {layout ? <Twin layout={layout} selected={selection} selectedRoom={selectedRoom} availability={availability}
                 onSelect={selectBuilding} onSelectRoom={selectRoom} mode={mode} reset={reset} floor={floor}
-                isolated={isolated} world={active} /> : <div className="empty-scene"><Box size={34} /><p>{busy ? 'Loading campus geometry' : 'Campus geometry unavailable'}</p></div>}
-              <div className="scene-caption"><i className="available-dot" /> Available <i className="partial-dot" /> Partial <i className="unavailable-dot" /> Unavailable</div>
+                isolated={isolated} world={active} movement={page === 'movement' ? movement : undefined} /> : <div className="empty-scene"><Box size={34} /><p>{busy ? 'Loading campus geometry' : 'Campus geometry unavailable'}</p></div>}
+              <div className="scene-caption"><i className="available-dot" /> Available <i className="partial-dot" /> Partial <i className="unavailable-dot" /> Unavailable
+                {page === 'movement' && <><i className="movement-dot" /> Cohort route</>}</div>
               <div className="scene-help">{mode === '3D' ? 'Drag to orbit · Scroll to zoom' : 'Select a building to inspect'}</div>
             </div>
             <div className="metrics">
@@ -293,6 +299,8 @@ export function App() {
             </div>
           </section>
 
+          <div className="operations-rail">
+          {page === 'movement' && <MovementExplorer worldId={activeWorldId} layout={layout} onOverlay={setMovement} onSlot={setSlotId} isolated={isolated} />}
           <aside className="inspector panel" aria-label="Campus inspector">
             <header className="panel-header"><div className="panel-label"><SlidersHorizontal size={17} /><div><h2>Inspector</h2><small>Campus resources</small></div></div></header>
             <div className="inspector-body"><h3>Building inventory</h3>
@@ -324,6 +332,7 @@ export function App() {
               </div>}
             </div>
           </aside>
+          </div>
         </div>}
 
         {page === 'twin' && <div className="bottom-band"><div className="bottom-title"><Activity size={17} /><span>{active === 'current' ? 'Operational baseline' : 'Simulation state'}</span></div>

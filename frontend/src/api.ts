@@ -11,6 +11,8 @@ export type Job = Schema['JobStatusResponse'];
 export type Metrics = Schema['WorldMetrics'];
 export type ParseResult = Schema['ParseScenarioResponse'];
 export type Timetable = Schema['TimetableResponse'];
+export type MovementResponse = Schema['MovementResponse'];
+export type MovementTransition = Schema['MovementTransition'];
 
 const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? '';
 
@@ -46,4 +48,10 @@ export const api = {
   job: (id: string, signal: AbortSignal) => request<Job>(`/jobs/${id}`, undefined, signal),
   solution: (id: string, signal: AbortSignal) => request<Solution>(`/solutions/${id}`, undefined, signal),
   timetable: (id: string, signal?: AbortSignal) => request<Timetable>(`/worlds/${id}/timetable`, undefined, signal),
+  movement: (id: string, cohort: string, day: string, signal: AbortSignal) => {
+    const query = new URLSearchParams();
+    if (cohort) query.set('cohort_id', cohort);
+    if (day) query.set('day', day);
+    return request<MovementResponse>(`/worlds/${id}/movement?${query}`, undefined, signal);
+  },
 };
