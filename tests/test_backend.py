@@ -349,6 +349,10 @@ def test_default_api_runs_real_intelligence_and_persists_worlds(config):
         assert (summary["room_count"], summary["student_count"], summary["session_count"]) == (80, 1000, 240)
         layout = (await client.get(campus_url + "/layout")).json()
         assert len(layout["navigation_graph"]["nodes"]) == 188
+        names_by_id = {department["id"]: department["name"] for department in layout["departments"]}
+        assert len(names_by_id) == 4
+        assert {building["department_id"] for building in layout["buildings"]} == names_by_id.keys()
+        assert names_by_id["dept-cse"] == "Computer Science and Engineering"
         current = (await client.get(campus_url + "/current")).json()
         assert current["metrics"]["scheduled_sessions"] == 240
         movement_url = f'/api/worlds/{current["id"]}/movement'

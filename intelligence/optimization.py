@@ -288,8 +288,8 @@ def optimize(
             raise ValueError("Unrestricted solver contradicted a verified recovery")
 
     original_status = None
-    if best is None and last_status == SolverStatus.UNKNOWN and monotonic() < deadline:
-        # A bounded fallback can keep verified surviving reservations when search returns no incumbent.
+    if best is None and last_status == SolverStatus.UNKNOWN and time_limit_seconds > 0:
+        # Verify surviving reservations even if CP-SAT returns after the search deadline.
         fallback = verify_assignments(campus, problem, problem.assignments)
         if fallback.passed and fallback.unscheduled_sessions < len(campus.sessions):
             original_status = last_status

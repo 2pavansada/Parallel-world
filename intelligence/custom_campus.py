@@ -95,7 +95,8 @@ def preview(config: BuilderConfig):
     for a, b in combinations(outdoor, 2):
         if not any(crosses(outdoor[a], outdoor[b], rect) for rect in config.buildings):
             link(a, b)
-    return dict(buildings=buildings, floors=floors, rooms=rooms,
+    return dict(departments=[Department(id=d.code, code=d.code, name=d.name) for d in config.departments],
+                buildings=buildings, floors=floors, rooms=rooms,
                 navigation_graph=NavigationGraph(nodes=list(nodes.values()), edges=edges))
 
 
@@ -105,7 +106,6 @@ def generate(config: BuilderConfig) -> CampusDataset:
     slots = [TimeSlot(id=f"{day}-{period}", day=day, period=period, start_time=start, end_time=end)
              for day in profile.academic_days
              for period, (start, end) in enumerate(profile.period_times, 1)]
-    departments = [Department(id=d.code, code=d.code, name=d.name) for d in config.departments]
     cohorts = {c.code: Cohort(id=c.code, name=c.code, academic_year=c.year, department_id=c.department,
                              home_building_id=f"building-{c.home.lower()}", student_count=c.size)
                for c in config.cohorts}
@@ -139,7 +139,7 @@ def generate(config: BuilderConfig) -> CampusDataset:
     campus = CampusDataset(
         campus=dict(id=campus_id, name=config.name, seed=2026, generator_version="5D",
                     dataset_kind="custom", checksum=sha256(config.model_dump_json().encode()).hexdigest()),
-        departments=departments, cohorts=list(cohorts.values()), subjects=subjects, faculty=faculty,
+        cohorts=list(cohorts.values()), subjects=subjects, faculty=faculty,
         sessions=sessions, time_slots=slots, **geometry,
         baseline_assignments=[UnscheduledAssignment(session_id=s.id, status="unscheduled") for s in sessions],
     )

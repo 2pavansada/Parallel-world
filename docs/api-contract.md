@@ -737,3 +737,14 @@ Any differences between this draft and the implemented OpenAPI contract must be 
 ---
 
 **PARALLEL WORLD — Simulate Before You Decide.**
+
+## Implemented workflow
+
+The running backend and the generated [OpenAPI artifact](../shared/api-contract.json) are authoritative for payloads and paths. Older proposed examples in this document may differ from the generated contract.
+
+1. Use `GET /api/builder/campuses` to list campuses, or `POST /api/campus/generate` with the demo seed.
+2. Use `POST /api/scenarios/parse`, confirm the reviewed events with `POST /api/scenarios`, then simulate with `POST /api/scenarios/{scenario_id}/simulate`.
+3. Submit `POST /api/jobs/optimize`. Poll `GET /api/jobs/{job_id}` and retrieve the completed result from `GET /api/solutions/{solution_id}`.
+4. Retrieve a selected world through its timetable or movement route. For reporting, list `GET /api/campus/{campus_id}/reports/history` and retrieve `GET /api/campus/{campus_id}/reports/snapshot` with the applicable scenario and solution IDs.
+
+A missing job after restart or history eviction does not prove a solver failure. Check saved report history before running the job again. Campus scoping in the API is a data-integrity control for the local workspace.

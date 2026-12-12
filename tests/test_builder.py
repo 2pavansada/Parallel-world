@@ -124,10 +124,18 @@ def test_api_persistence_isolation_and_optimization(config):
         data["photos"] = [image]
         assert (await client.put(url, json=data)).status_code == 200
         assert (await client.post(f"/api/builder/drafts/{another}/generate", json=data)).status_code == 422
-        assert (await client.post("/api/builder/preview", json=data)).status_code == 200
+        preview_response = await client.post("/api/builder/preview", json=data)
+        assert preview_response.status_code == 200
+        preview_departments = preview_response.json()["departments"]
+        assert {d["code"]: d["name"] for d in preview_departments} == {
+            d["code"]: d["name"] for d in data["departments"]
+        }
         response = await client.post(url + "/generate", json=data)
         assert response.status_code == 201, response.text
         campus_id = response.json()["id"]
+        layout = (await client.get(f"/api/campus/{campus_id}/layout")).json()
+        assert layout["departments"] == preview_departments
+        assert {b["department_id"] for b in layout["buildings"]} == {d["id"] for d in preview_departments}
         current_url = f"/api/campus/{campus_id}/current"
         current = (await client.get(current_url)).json()
         row = current["assignments"][0]

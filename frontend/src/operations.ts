@@ -1,4 +1,8 @@
-import type { Timetable, World } from './api';
+import type { Layout, Timetable, World } from './api';
+
+export function buildingDepartmentName(departments: Layout['departments'] | undefined, departmentId?: string | null): string {
+  return departments?.find(department => department.id === departmentId)?.name ?? 'Department not available';
+}
 
 export function assignmentChanges(current?: World, optimized?: World) {
   if (!current || !optimized) return [];

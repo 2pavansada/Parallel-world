@@ -201,3 +201,19 @@ def test_conflict_detector_rebuilds_hard_findings(generated):
     assignments = tuple(broken if a.session_id == lab.id else a for a in current.assignments)
     corrupt = current.model_copy(update={"assignments": assignments})
     assert not CampusIntelligence().verify(campus, corrupt).passed
+
+@pytest.mark.parametrize(("statement", "target", "floor", "event_count"), [
+    ("Close the second floor of Building B on Tuesday and Wednesday.", "building-b", 2, 1),
+    ("Make faculty member faculty-cse-001 unavailable on Monday.", "faculty-cse-001", None, 1),
+    ("Close the entire campus for the complete academic week.", None, None, 4),
+])
+def test_jury_scenario_wording(generated, statement, target, floor, event_count):
+    campus, _ = generated
+    scenario = scenario_for(campus, statement)
+    assert len(scenario.events) == event_count
+    if target:
+        assert scenario.events[0].target_id == target
+        assert getattr(scenario.events[0], "floor_number", None) == floor
+    else:
+        assert {event.target_id for event in scenario.events} == {b.id for b in campus.buildings}
+        assert all(len(event.days) == 5 and len(event.periods) == 6 for event in scenario.events)

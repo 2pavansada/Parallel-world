@@ -22,17 +22,24 @@ export const strategyLabels: Record<RecoveryStrategy, string> = {
 
 export const base = import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') ?? '';
 
+export class RequestError extends Error {
+  constructor(readonly status: number, message: string) { super(message); }
+}
+
 export async function request<T>(path: string, body?: object, signal?: AbortSignal, method = body ? 'POST' : 'GET'): Promise<T> {
   const response = await fetch(base + '/api' + path, {
     method,
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
     signal,
+  }).catch(error => {
+    if (signal?.aborted) throw error;
+    throw new Error('Could not reach the campus service. Check the connection and try again.');
   });
   if (!response.ok) {
     const failure = await response.json().catch(() => null);
     const issues = failure?.error?.details?.issues;
-    throw new Error(issues?.length ? issues.map((issue: { location: string[]; message: string }) =>
+    throw new RequestError(response.status, issues?.length ? issues.map((issue: { location: string[]; message: string }) =>
       issue.location.slice(1).join(' / ') + ' ' + issue.message.replace(/^Value error, /, '')).join(' · ')
       : failure?.error?.message ?? 'The campus service is unavailable. Try again.');
   }
@@ -54,7 +61,16 @@ export const api = {
   optimize: (id: string, world: string, strategy: RecoveryStrategy) => request<Schema['StartOptimizationResponse']>(
     '/jobs/optimize', { scenario_id: id, problem_world_id: world, strategy, time_limit_seconds: 30 },
   ),
-  job: (id: string, signal: AbortSignal) => request<Job>(`/jobs/${id}`, undefined, signal),
+  job: async (id: string, signal: AbortSignal) => {
+    try {
+      return await request<Job>(`/jobs/${id}`, undefined, signal);
+    } catch (error) {
+      if (error instanceof RequestError && error.status === 404) {
+        throw new RequestError(404, 'This optimization job is no longer tracked. Check Report Center for a saved result or rerun optimization.');
+      }
+      throw error;
+    }
+  },
   solution: (id: string, signal: AbortSignal) => request<Solution>(`/solutions/${id}`, undefined, signal),
   timetable: (id: string, signal?: AbortSignal) => request<Timetable>(`/worlds/${id}/timetable`, undefined, signal),
   movement: (id: string, cohort: string, day: string, signal: AbortSignal) => {

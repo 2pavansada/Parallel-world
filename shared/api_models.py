@@ -6,7 +6,7 @@ from pydantic import Field, JsonValue, model_validator
 
 from shared.models import (
     AcademicSession, Assignment, Building, CampusDataset, CampusGenerationConfig, ContractModel,
-    Count, DisruptionEvent, Events, FloorLayout, Identifier, JobStatus, Label, NavigationGraph,
+    Count, Department, DisruptionEvent, Events, FloorLayout, Identifier, JobStatus, Label, NavigationGraph,
     OptimizationSolution, OptimizationStrategy, ParseStatus, RecoveryStatus, Room,
     ScenarioStatus, ScheduledAssignment, TimeSlot, World, WorldMetrics,
     require_unique, validate_event_targets,
@@ -52,6 +52,7 @@ class CoordinateSystem(ContractModel):
 class CampusLayoutResponse(ContractModel):
     campus_id: Identifier
     coordinate_system: CoordinateSystem
+    departments: tuple[Department, ...] = ()
     buildings: tuple[Building, ...]
     floors: tuple[FloorLayout, ...]
     rooms: tuple[Room, ...]

@@ -301,3 +301,11 @@ The modular architecture enables three developers to work independently while ma
 The architecture prioritizes a reliable, demonstrable MVP within the official hackathon development window.
 
 **PARALLEL WORLD — Simulate Before You Decide.**
+
+## Integrated application
+
+The workspace runs React and Three.js against one local FastAPI process. Campus Builder and Report Center use the same API origin and campus identifiers as the twin. SQLite stores campus records, drafts, images and completed optimization outcomes. The job worker tracks queued and running work in memory. A restart can interrupt that work and clear job status. Historical reports resolve only saved results by campus and scenario.
+
+The baseline timetable loaded at startup also supplies the Current World timetable view. Startup loads custom metadata, layout, summary and world concurrently. Optimized and Problem World timetable loads remain scoped to their specific world identifiers.
+
+See [the release checks](release-checks.md) for offline and security boundaries.

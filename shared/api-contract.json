@@ -419,6 +419,14 @@
           "coordinate_system": {
             "$ref": "#/components/schemas/CoordinateSystem"
           },
+          "departments": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Department"
+            },
+            "title": "Departments",
+            "type": "array"
+          },
           "floors": {
             "items": {
               "$ref": "#/components/schemas/FloorLayout"

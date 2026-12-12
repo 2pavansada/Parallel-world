@@ -339,3 +339,16 @@ def test_balance_partial(solver, sample):
     assert result.recovery_status == "partial" and result.verification.passed
     assert result.optimized_world.unresolved_session_ids == problem.affected_session_ids
     assert result.optimized_world.metrics.resources.student_periods == 63
+
+def test_expired_search_with_positive_budget_verifies_surviving_reservations(monkeypatch, sample):
+    campus, current = constrained_campus(sample)
+    problem = problem_for(campus, current, "Close room A-104 on Monday during period 2.")
+    clock = iter((0, 5, 5))
+    monkeypatch.setattr(optimization, "monotonic", lambda: next(clock))
+    monkeypatch.setattr(optimization, "_solve", lambda *a, **kw: optimization.SearchResult(SolverStatus.UNKNOWN))
+    result = optimization.optimize(campus, problem, STRATEGY, 1)
+    assert result.solver_status == "heuristic"
+    assert result.original_solver_status == "unknown"
+    assert result.recovery_status == "partial"
+    assert result.verification.passed
+    assert result.optimized_world.assignments == problem.assignments

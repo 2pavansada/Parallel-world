@@ -73,7 +73,7 @@ class BackendService:
         dataset = self.repository.campus(campus_id)
         return api.CampusLayoutResponse(
             campus_id=campus_id, coordinate_system=api.CoordinateSystem(),
-            buildings=dataset.buildings, floors=dataset.floors, rooms=dataset.rooms,
+            departments=dataset.departments, buildings=dataset.buildings, floors=dataset.floors, rooms=dataset.rooms,
             navigation_graph=dataset.navigation_graph,
         )
 

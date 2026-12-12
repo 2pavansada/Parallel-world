@@ -560,6 +560,11 @@ export interface components {
             /** Campus Id */
             campus_id: string;
             coordinate_system: components["schemas"]["CoordinateSystem"];
+            /**
+             * Departments
+             * @default []
+             */
+            departments: components["schemas"]["Department"][];
             /** Floors */
             floors: components["schemas"]["FloorLayout"][];
             navigation_graph: components["schemas"]["NavigationGraph"];

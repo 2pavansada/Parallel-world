@@ -68,6 +68,9 @@ h1 { font-size:clamp(28px,3vw,43px); }
 .building-row { background:#15212d; min-height:41px; }
 .building-row.active,.building-row:hover { background:var(--accent-bg); border-color:var(--accent-line); }
 .building-row.active .building-code { color:var(--accent); background:#21394a; }
+.inspector-department { display:grid; gap:3px; margin:0 0 9px; font-size:12px; }
+.inspector-department dt { color:var(--muted); font-size:11px; }
+.inspector-department dd { margin:0; color:var(--soft); overflow-wrap:anywhere; }
 .floor-title h3 { margin-right:auto; }
 .floor-section { margin-top:10px; padding-top:8px; }
 .room-row { padding:5px 1px; }
@@ -169,7 +172,14 @@ h1 { font-size:clamp(28px,3vw,43px); }
 @media(max-width:690px) { .operations,.studio-grid { grid-template-columns:1fr; } .viewport { height:360px; } }
 @media(max-width:650px) {
   .sidebar { padding:6px 9px; background:#0f1824; }
-  .topbar { height:41px; }
+  .sidebar .brand { margin:0; }
+  .sidebar nav { min-width:0; overflow-x:auto; padding:4px; }
+  .sidebar .nav-item { flex:0 0 34px; justify-content:center; }
+  .sidebar .nav-item span { display:none; }
+  .topbar { height:auto; min-height:49px; gap:8px; padding-block:4px; }
+  .breadcrumb { display:none; }
+  .topbar .campus-switch { margin-left:0; }
+  .connection { white-space:nowrap; }
   .sidebar-toggle { display:none; }
   .content { padding:13px 11px; }
   .world-cards { gap:5px; }

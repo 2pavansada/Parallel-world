@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { affectedRecovery, assignmentChanges, calendarPlacement, sessionState } from '../src/operations.ts';
+import { affectedRecovery, assignmentChanges, buildingDepartmentName, calendarPlacement, sessionState } from '../src/operations.ts';
 
 const booked = { session_id: 'lab', status: 'scheduled', slot_id: 'monday-1', room_id: 'r', faculty_id: 'f' };
 const moved = { ...booked, slot_id: 'monday-3' };
@@ -36,4 +36,12 @@ test('unresolved status takes precedence over historic impact', () => {
   assert.equal(sessionState(world, 'lab'), 'Recovered');
   assert.equal(sessionState(world, 'lecture'), 'Unresolved');
   assert.equal(sessionState(world, 'other'), null);
+});
+
+test('inspector resolves departments from the selected campus and handles missing metadata', () => {
+  const departments = (name) => [{ id: 'engineering', code: 'ENG', name }];
+  assert.equal(buildingDepartmentName(departments('Civil Engineering'), 'engineering'), 'Civil Engineering');
+  assert.equal(buildingDepartmentName(departments('Robotics Engineering'), 'engineering'), 'Robotics Engineering');
+  assert.equal(buildingDepartmentName(departments('Civil Engineering'), 'unknown'), 'Department not available');
+  assert.equal(buildingDepartmentName(undefined, null), 'Department not available');
 });

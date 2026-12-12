@@ -4,7 +4,7 @@ import {
   ChevronDown, ChevronRight, CircleAlert, Crosshair, GitCompareArrows, Layers3, LoaderCircle,
   Map, Route, ScanLine, SlidersHorizontal, Users, Workflow,
 } from 'lucide-react';
-import { api, strategyLabels, type Layout, type ParseResult, type RecoveryStrategy, type Room, type Solution, type Summary, type Timetable, type World } from './api';
+import { api, RequestError, strategyLabels, type Layout, type ParseResult, type RecoveryStrategy, type Room, type Solution, type Summary, type Timetable, type World } from './api';
 import { Twin } from './Twin';
 import { ScenarioStudio } from './ScenarioStudio';
 import { TimetableView } from './TimetableView';
@@ -14,6 +14,7 @@ import { ReportCenter } from './ReportCenter';
 import { ResourceAnalytics } from './ResourceAnalytics';
 import { Comparison } from './Comparison';
 import { availabilityLabel, campusAvailability } from './restrictions';
+import { buildingDepartmentName } from './operations';
 import { MovementExplorer } from './MovementExplorer';
 import type { MovementOverlay } from './movement';
 
@@ -76,11 +77,13 @@ export function App() {
   const [tableError, setTableError] = useState('');
   const abort = useRef<AbortController | null>(null);
 
-  async function connect(restore: boolean) {
+  const baselineTable = useRef<Timetable | undefined>(undefined);
+
+  async function connect() {
     setNotice('');
     setActivity('Connecting to campus');
     try {
-      let id = restore ? sessionStorage.getItem('pw-campus') : null;
+      let id = sessionStorage.getItem('pw-campus');
       let inventory = await builder.campuses();
       if (!id || !inventory.some(campus => campus.id === id)) {
         id = inventory.find(campus => !campus.custom)?.id ?? (await api.generate()).campus_id;
@@ -88,12 +91,14 @@ export function App() {
       }
       setCampuses(inventory);
       const isCustom = inventory.find(campus => campus.id === id)?.custom;
-      setReference(isCustom ? await builder.configuration(id) as { id: string; config: Config } : undefined);
-      const [nextLayout, nextSummary, nextCurrent] = await Promise.all([
+      const [nextLayout, nextSummary, nextCurrent, nextReference] = await Promise.all([
         api.layout(id), api.summary(id), api.current(id),
+        isCustom ? builder.configuration(id) as Promise<{ id: string; config: Config }> : undefined,
       ]);
       const baseline = await api.timetable(nextCurrent.id);
+      baselineTable.current = baseline;
       sessionStorage.setItem('pw-campus', id);
+      setReference(nextReference);
       setLayout(nextLayout);
       setSummary(nextSummary);
       setCurrent(nextCurrent);
@@ -101,12 +106,11 @@ export function App() {
       setSlotId(baseline.time_slots[0]?.id ?? '');
       setSelection(nextLayout.buildings[0]?.id ?? '');
     } catch (error) {
-      sessionStorage.removeItem('pw-campus');
       setNotice(message(error));
     } finally { setActivity(''); }
   }
 
-  useEffect(() => { void connect(true); return () => abort.current?.abort(); }, []);
+  useEffect(() => { void connect(); return () => abort.current?.abort(); }, []);
   useEffect(() => {
     const controller = new AbortController();
     const refresh = () => api.health(controller.signal).then(() => {
@@ -154,6 +158,11 @@ export function App() {
 
   useEffect(() => {
     if (page !== 'timetable' || !activeWorldId) return;
+    if (baselineTable.current?.world_id === activeWorldId) {
+      setTable(baselineTable.current);
+      setTableError('');
+      return;
+    }
     const controller = new AbortController();
     setTable(undefined);
     setTableError('');
@@ -245,7 +254,7 @@ export function App() {
           job = await api.job(start.job_id, controller.signal);
           failures = 0;
         } catch (error) {
-          if (controller.signal.aborted || ++failures > 3) throw error;
+          if (controller.signal.aborted || (error instanceof RequestError && error.status === 404) || ++failures > 3) throw error;
           setActivity('Reconnecting to optimization job');
           await new Promise(resolve => setTimeout(resolve, 1000));
           continue;
@@ -261,7 +270,7 @@ export function App() {
         setActivity(job.status === 'running' ? `Optimizing timetable · ${label}` : `Queued for optimization · ${label}`);
         await new Promise((resolve) => setTimeout(resolve, 750));
       }
-      if (!controller.signal.aborted) throw new Error('The job is still pending. Check the service before trying again.');
+      if (!controller.signal.aborted) throw new Error('The result is still pending. Check Report Center for a saved result before submitting another run.');
     } catch (error) { if (!controller.signal.aborted) setNotice(message(error)); }
     finally { if (!controller.signal.aborted) setActivity(''); }
   }
@@ -309,7 +318,7 @@ export function App() {
           <button className="primary" disabled={busy} onClick={() => { editStatement(''); setPage('scenarios'); }}><Workflow size={16} /> New scenario <ArrowUpRight size={15} /></button>
         </div>
 
-        {notice && <div className="notice" role="alert"><CircleAlert size={17} /><span>{notice}</span>{!summary && <button className="secondary" onClick={() => void connect(false)}>Reconnect</button>}</div>}
+        {notice && <div className="notice" role="alert"><CircleAlert size={17} /><span>{notice}</span>{!summary && <button className="secondary" onClick={() => void connect()}>Reconnect</button>}</div>}
         {activity && <div className="activity" role="status"><LoaderCircle size={15} />{activity}</div>}
         {page !== 'builder' && page !== 'reports' && <><div className="worlds" aria-label="World view">
           {worlds.map(({ key, label }) => <button key={key} aria-pressed={active === key} disabled={key !== 'current' && !(key === 'problem' ? problem : optimized)}
@@ -370,6 +379,10 @@ export function App() {
                 {status !== 'available' ? <CircleAlert size={15} className="restriction-icon" aria-label={availabilityLabel[status]} /> : <ChevronRight size={15} />}
               </button>;})}</div>
               {building && <div className="floor-section">
+                <dl className="inspector-department">
+                  <dt>Department</dt>
+                  <dd>{buildingDepartmentName(layout?.departments, building.department_id)}</dd>
+                </dl>
                 {reference?.config.buildings.find(b => b.code === building.code)?.photos?.length ?
                   <div className="builder-images">{reference.config.buildings.find(b => b.code === building.code)?.photos?.map(id =>
                     <img key={id} src={builder.imageUrl(reference.id, id)} alt={building.name + ' reference'} />)}</div> : null}
