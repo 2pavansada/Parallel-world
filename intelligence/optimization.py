@@ -36,10 +36,17 @@ class SearchResult:
     assignments: tuple[Assignment, ...] | None = None
 
 
-def _objective_weights(session_count: int) -> tuple[int, int]:
-    # A single higher-priority unit exceeds the largest possible total of all lower-priority terms.
-    secondary = 3 * session_count + 1
-    return (session_count + 1) * secondary, secondary
+def _objective_weights(session_count: int) -> tuple[int, int, int]:
+    # At most two resource changes and one start change per session.
+    start = 2 * session_count + 1
+    unaffected = (session_count + 1) * start
+    return (session_count + 1) * unaffected, unaffected, start
+
+
+def _reserved_room_days(campus, affected):
+    days = {slot.id: slot.day for slot in campus.time_slots}
+    return {(a.room_id, days[a.slot_id]) for a in campus.baseline_assignments
+            if isinstance(a, ScheduledAssignment) and a.session_id not in affected}
 
 
 def _solve(
@@ -55,6 +62,7 @@ def _solve(
     model = cp_model.CpModel()
     baseline = {a.session_id: a for a in campus.baseline_assignments}
     affected = set(problem.affected_session_ids)
+    reserved_days = _reserved_room_days(campus, affected)
     hints = {a.session_id: a for a in hint}
     slots = {(slot.day, slot.period): slot for slot in campus.time_slots}
     effects = {(effect.resource_type, effect.resource_id, effect.slot_id): effect
@@ -66,7 +74,9 @@ def _solve(
     selected = {}
     scheduled_vars = []
     unaffected_changes = []
+    start_changes = []
     field_changes = []
+    shared_room_days = []
 
     def permits(kind, resource_id, slot_id, enrollment):
         effect = effects.get((kind, resource_id, slot_id))
@@ -131,8 +141,11 @@ def _solve(
                                          if room_id != original.room_id)
                     field_changes.extend(choice for teacher_id, choice in teacher_vars.items()
                                          if teacher_id != original.faculty_id)
+                    if session.id in affected:
+                        shared_room_days.extend(choice for room_id, choice in room_vars.items()
+                                                if room_id != original.room_id and (room_id, start.day) in reserved_days)
                     if start.id != original.slot_id:
-                        field_changes.append(active)
+                        start_changes.append(active)
                     elif original.room_id in room_vars and original.faculty_id in teacher_vars:
                         exact = (room_vars[original.room_id], teacher_vars[original.faculty_id])
                 if isinstance(hint_assignment, ScheduledAssignment) and start.id == hint_assignment.slot_id:
@@ -164,14 +177,17 @@ def _solve(
             model.add(sum(choices) <= faculty[faculty_id].max_daily_periods)
 
         count = len(campus.sessions)
-        primary_weight, secondary_weight = _objective_weights(count)
+        primary_weight, secondary_weight, start_weight = _objective_weights(count)
         # Exclude all-unscheduled outcomes, which the contract defines as unusable.
         model.add(sum(scheduled_vars) >= 1)
-        model.minimize(
+        disruption_cost = (
             (count - sum(scheduled_vars)) * primary_weight
             + sum(unaffected_changes) * secondary_weight
+            + sum(start_changes) * start_weight
             + sum(field_changes)
         )
+        # Break equally disruptive relocations in favor of spare rooms for that day.
+        model.minimize(disruption_cost * (len(affected) + 1) + sum(shared_room_days))
         check_time()
     except BudgetExpired:
         return SearchResult(SolverStatus.UNKNOWN)
@@ -221,8 +237,10 @@ def _objective(campus: CampusDataset, problem: World, assignments: tuple[Assignm
     original = {a.session_id: a for a in campus.baseline_assignments}
     affected = set(problem.affected_session_ids)
     count = len(campus.sessions)
-    primary_weight, secondary_weight = _objective_weights(count)
-    unscheduled = unaffected = fields = 0
+    primary_weight, secondary_weight, start_weight = _objective_weights(count)
+    reserved_days = _reserved_room_days(campus, affected)
+    days = {slot.id: slot.day for slot in campus.time_slots}
+    unscheduled = unaffected = starts = fields = shared_room_days = 0
     for assignment in assignments:
         baseline = original[assignment.session_id]
         unscheduled += isinstance(assignment, UnscheduledAssignment)
@@ -230,11 +248,13 @@ def _objective(campus: CampusDataset, problem: World, assignments: tuple[Assignm
             continue
         unaffected += assignment.session_id not in affected and assignment != baseline
         if isinstance(assignment, ScheduledAssignment):
-            fields += sum((
-                assignment.room_id != baseline.room_id, assignment.slot_id != baseline.slot_id,
-                assignment.faculty_id != baseline.faculty_id,
-            ))
-    return unscheduled * primary_weight + unaffected * secondary_weight + fields
+            starts += assignment.slot_id != baseline.slot_id
+            room_changed = assignment.room_id != baseline.room_id
+            fields += room_changed + (assignment.faculty_id != baseline.faculty_id)
+            if assignment.session_id in affected and room_changed:
+                shared_room_days += (assignment.room_id, days[assignment.slot_id]) in reserved_days
+    disruption_cost = unscheduled * primary_weight + unaffected * secondary_weight + starts * start_weight + fields
+    return disruption_cost * (len(affected) + 1) + shared_room_days
 
 
 def optimize(

@@ -73,7 +73,8 @@ def test_real_seed_2026_scenarios(solver, generated_campus, statement, affected)
     if affected == 1:
         recovered = next(a for a in world.assignments if a.session_id in world.affected_session_ids)
         original = originals[recovered.session_id]
-        assert result.objective_value == 1
+        # One resource change, with at most one point for sharing a previously booked room day.
+        assert result.objective_value in (2, 3)
         assert recovered != original
         assert not (recovered.room_id == "room-a-101" and recovered.slot_id in {"monday-1", "monday-2", "monday-3"})
 
@@ -106,7 +107,8 @@ def test_unrestricted_search_moves_unaffected_lecture(solver, sample):
     assert lab.slot_id == "monday-5"
     assert lecture.slot_id not in {"monday-5", "monday-6"}
     assert lab.faculty_id == lecture.faculty_id == "faculty-cse-001"
-    assert result.objective_value == (3 * 2 + 1) + 2
+    # One unaffected reservation changes and two start slots change.
+    assert result.objective_value == (15 + 2 * 5) * 2
 
 
 def test_optimal_partial_when_lab_has_no_compatible_pair(solver, sample):

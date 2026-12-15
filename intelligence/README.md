@@ -25,6 +25,8 @@ The optimizer first tries to recover affected sessions while fixing original una
 
 The verifier rebuilds conflicts and occupancy from returned assignments before a solution is exposed. A complete solution schedules every session and a partial solution schedules at least one session with zero hard violations. A proof from the unrestricted model can establish infeasibility. Budget exhaustion can return unknown or a verified incumbent. If search returns unknown without an incumbent, the deterministic fallback can preserve independently verified surviving bookings and labels that result heuristic. Runtime includes engine search and verification. Final verification can add overhead beyond the search deadline. SQLite persistence and the backend's final verification are outside the engine timing.
 
+Within equal recovery and unaffected-session counts, the recovery solver minimizes changed start slots first, then counts changed rooms and instructors. For otherwise equivalent relocations, it prefers a classroom with no unaffected baseline bookings that day. This leaves teaching in rooms already in use undisturbed. No classroom is reserved as a recovery destination.
+
 ## Phase 5C resource allocation
 
 The existing job endpoint accepts `balance_utilization`. After recovery, CP-SAT fixes the scheduled IDs, start slots and instructors, including the unresolved set for partial results. Every scheduled session can change rooms. Each candidate must match the required type and fit enrollment in every period after closures and capacity limits. Exactly one room covers a whole session. At most one session uses a room in any period. The verifier checks the resulting timetable independently.

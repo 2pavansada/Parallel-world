@@ -100,9 +100,9 @@ def preview(config: BuilderConfig):
                 navigation_graph=NavigationGraph(nodes=list(nodes.values()), edges=edges))
 
 
-def generate(config: BuilderConfig) -> CampusDataset:
+def build_dataset(config: BuilderConfig, campus_id: str) -> CampusDataset:
+    """Build campus resources and session requirements before assigning the timetable."""
     profile = CampusGenerationConfig()
-    campus_id = f"campus-{uuid4().hex}"
     slots = [TimeSlot(id=f"{day}-{period}", day=day, period=period, start_time=start, end_time=end)
              for day in profile.academic_days
              for period, (start, end) in enumerate(profile.period_times, 1)]
@@ -136,13 +136,17 @@ def generate(config: BuilderConfig) -> CampusDataset:
         if not any(room.room_type == session.required_room_type and room.capacity >= session.enrollment
                    for room in geometry["rooms"]):
             raise ValueError(f"{session.subject_name} needs a {session.required_room_type} room for {session.enrollment} students.")
-    campus = CampusDataset(
+    return CampusDataset(
         campus=dict(id=campus_id, name=config.name, seed=2026, generator_version="5D",
                     dataset_kind="custom", checksum=sha256(config.model_dump_json().encode()).hexdigest()),
         cohorts=list(cohorts.values()), subjects=subjects, faculty=faculty,
         sessions=sessions, time_slots=slots, **geometry,
         baseline_assignments=[UnscheduledAssignment(session_id=s.id, status="unscheduled") for s in sessions],
     )
+
+
+def generate(config: BuilderConfig) -> CampusDataset:
+    campus = build_dataset(config, f"campus-{uuid4().hex}")
     # The recovery model only reads effects and affected IDs from its search context.
     context = World.model_construct(resource_effects=(), affected_session_ids=())
     result = _solve(campus, context, monotonic() + 12, restricted=False, hint=())
