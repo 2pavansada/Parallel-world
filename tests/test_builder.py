@@ -174,3 +174,13 @@ def test_api_persistence_isolation_and_optimization(config):
     request_session(create_default_app(config), create)
     request_session(create_default_app(config), restored)
 
+
+@pytest.mark.parametrize(("field", "value", "message"), [
+    ("home", "IN-REMOVED", "unknown home building IN-REMOVED"),
+    ("department", "UNKNOWN", "unknown department UNKNOWN"),
+])
+def test_builder_rejects_dangling_cohort_references(field, value, message):
+    data = settings()
+    data["cohorts"][0][field] = value
+    with pytest.raises(ValueError, match=message):
+        BuilderConfig.model_validate(data)

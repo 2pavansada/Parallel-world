@@ -1,4 +1,5 @@
 import type { components } from './contract';
+import { normalizeBuilderReferences } from './builderReferences';
 import { base, request, type Layout } from './api';
 
 export type Config = components['schemas']['BuilderConfig'];
@@ -13,9 +14,9 @@ export const builder = {
   configuration: (id: string) => request<Draft>('/builder/campuses/' + id),
   drafts: () => request<Draft[]>('/builder/drafts'),
   save: (config: Config, id?: string) => request<Draft>(id ? '/builder/drafts/' + id : '/builder/drafts',
-    config, undefined, id ? 'PUT' : 'POST'),
-  preview: (config: Config) => request<Layout>('/builder/preview', config),
-  generate: (id: string, config: Config) => request<SavedCampus>('/builder/drafts/' + id + '/generate', config),
+    normalizeBuilderReferences(config), undefined, id ? 'PUT' : 'POST'),
+  preview: (config: Config) => request<Layout>('/builder/preview', normalizeBuilderReferences(config)),
+  generate: (id: string, config: Config) => request<SavedCampus>('/builder/drafts/' + id + '/generate', normalizeBuilderReferences(config)),
   imageUrl: (draft: string, id: string) => base + '/api/builder/drafts/' + draft + '/images/' + id,
   async upload(draft: string, file: File): Promise<Reference> {
     if (file.size > 5 * 1024 * 1024) throw Error('Reference images must be 5 MB or smaller.');

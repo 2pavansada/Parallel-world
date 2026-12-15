@@ -112,8 +112,10 @@ class BuilderConfig(ContractModel):
                         a.x < b.x + b.width and b.x < a.x + a.width):
                     raise ValueError(f"Rooms {a.code} and {b.code} overlap or leave less than 0.5 m of clearance.")
         for cohort in self.cohorts:
-            if cohort.home not in buildings or cohort.department not in departments:
-                raise ValueError(f"Unknown department or home building for {cohort.code}.")
+            if cohort.department not in departments:
+                raise ValueError(f"Cohort {cohort.code} references unknown department {cohort.department}. Select its Department in Academics.")
+            if cohort.home not in buildings:
+                raise ValueError(f"Cohort {cohort.code} references unknown home building {cohort.home}. Select its Home building in Academics.")
         for req in self.requirements:
             cohort = cohorts.get(req.cohort)
             if cohort is None or max(req.qualified_staff) > departments[cohort.department].faculty:

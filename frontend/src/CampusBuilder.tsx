@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { builder, buildingTemplate, template, type Config, type RoomInput } from './builder';
+import { normalizeBuilderReferences, renameBuilderReference, updateBuildingFloors } from './builderReferences';
 import { Twin } from './Twin';
 import { campusAvailability } from './restrictions';
 import type { Layout } from './api';
@@ -10,8 +11,12 @@ const kinds = ['lecture', 'lab', 'seminar'] as const;
 function Field({ label, value, change, options }: {
   label: string; value: string | number; change: (value: string) => void; options?: readonly string[];
 }) {
+  const missing = options != null && !options.includes(String(value));
   return <label>{label}{options
-    ? <select value={value} onChange={e => change(e.target.value)}>{options.map(x => <option key={x}>{x}</option>)}</select>
+    ? <select aria-label={label} value={missing ? '' : value} aria-invalid={missing || undefined} onChange={e => change(e.target.value)}>
+        {missing && <option value="" disabled>{value ? `Select ${label.toLowerCase()} (previous: ${value})` : `Select ${label.toLowerCase()}`}</option>}
+        {options.map(option => <option key={option} value={option}>{option}</option>)}
+      </select>
     : <input type={label === 'Building color' ? 'color' : typeof value === 'number' ? 'number' : 'text'}
       step="any" value={value} onChange={e => change(e.target.value)} />}</label>;
 }
@@ -42,6 +47,35 @@ export function CampusBuilder({ activate }: { activate: (id: string) => void }) 
   const updateBuilding = (patch: Partial<Config['buildings'][number]>) =>
     amend({ buildings: setAt(config.buildings, index, { ...building, ...patch }) });
 
+  function identifierField(label: string, kind: 'departments' | 'buildings' | 'cohorts', recordIndex: number) {
+    const value = config[kind][recordIndex].code;
+    return <label>{label}<input key={value} defaultValue={value} maxLength={32} onBlur={event => {
+      const code = event.currentTarget.value.trim();
+      if (code === value) {
+        event.currentTarget.value = value;
+        return;
+      }
+      const next = renameBuilderReference(config, kind, recordIndex, code);
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$/.test(code) || next === config) {
+        event.currentTarget.value = value;
+        setError(`${label} must be unique and use 1–32 letters, digits, hyphens, or underscores, starting with a letter or digit.`);
+        return;
+      }
+      setError('');
+      change(next);
+    }} /></label>;
+  }
+
+  function setBuildingFloors(count: number) {
+    const next = updateBuildingFloors(building, count, message => window.confirm(message));
+    if (next !== building) {
+      updateBuilding(next);
+      setFloor(Math.min(floor, next.floors));
+      setPreviewFloor(Math.min(previewFloor, next.floors));
+    }
+    return next.floors;
+  }
+
   useEffect(() => {
     void builder.drafts().then(setDrafts).catch(() => {});
     void builder.campuses().then(setSaved).catch(() => {});
@@ -55,7 +89,7 @@ export function CampusBuilder({ activate }: { activate: (id: string) => void }) 
   }
 
   function load(config: Config, id?: string) {
-    change(config); setDraft(id); setStep(0); setIndex(0); setFloor(1); setSuggestion(undefined); setError('');
+    change(normalizeBuilderReferences(config)); setDraft(id); setStep(0); setIndex(0); setFloor(1); setSuggestion(undefined); setError('');
   }
 
   async function save(next: Config) {
@@ -147,14 +181,19 @@ export function CampusBuilder({ activate }: { activate: (id: string) => void }) 
           setIndex(config.buildings.length);
         }}>Add building</button></>)}
         {building && <div className="builder-card">
-          {fields(<><Field label="Building identifier" value={building.code} change={code => amend({
-            buildings: setAt(config.buildings, index, { ...building, code }),
-            cohorts: config.cohorts.map(c => c.home === building.code ? { ...c, home: code } : c),
-          })} />
+          {fields(<>{identifierField('Building identifier', 'buildings', index)}
             <Field label="Building name" value={building.name} change={name => updateBuilding({ name })} />
             <Field label="Department" value={building.department} options={config.departments.map(d => d.code)} change={department => updateBuilding({ department })} />
-            {(['width', 'depth', 'x', 'y', 'floors', 'floor_height'] as const).map(key => <Field key={key} label={key.replace('_', ' ')}
+            {(['width', 'depth', 'x', 'y', 'floor_height'] as const).map(key => <Field key={key} label={key.replace('_', ' ')}
               value={building[key]} change={value => updateBuilding({ [key]: +value })} />)}
+            <label>floors<input key={`${index}-${building.floors}`} type="number" min={1} max={6} step={1} defaultValue={building.floors}
+              onBlur={event => {
+                const count = event.currentTarget.valueAsNumber;
+                if (count !== building.floors) event.currentTarget.value = String(setBuildingFloors(count));
+              }} /></label>
+            {(building.rooms.some(room => room.floor > building.floors) ||
+              Object.keys(building.floor_corridors ?? {}).some(number => +number > building.floors)) &&
+              <button className="secondary" onClick={() => setBuildingFloors(building.floors)}>Remove rooms and settings on missing floors</button>}
             <Field label="Building color" value={building.color ?? '#557c8c'} change={color => updateBuilding({ color })} /></>)}
           {photos(building.photos ?? [], next => ({ ...config, buildings: setAt(config.buildings, index, { ...building, photos: next }) }), index)}
           <button className="secondary" disabled={config.buildings.length < 2} onClick={() => {
@@ -187,11 +226,7 @@ export function CampusBuilder({ activate }: { activate: (id: string) => void }) 
       {(step === 0 || step === 4) && <>
         <h3>Departments and staffing</h3>
         {config.departments.map((d, i) => fields(<div key={i} className="builder-row">
-          <Field label="Department code" value={d.code} change={code => amend({
-            departments: setAt(config.departments, i, { ...d, code }),
-            cohorts: config.cohorts.map(c => c.department === d.code ? { ...c, department: code } : c),
-            buildings: config.buildings.map(b => b.department === d.code ? { ...b, department: code } : b),
-          })} />
+          {identifierField('Department code', 'departments', i)}
           <Field label="Department name" value={d.name} change={name => amend({ departments: setAt(config.departments, i, { ...d, name }) })} />
           <Field label="Faculty count" value={d.faculty} change={value => amend({ departments: setAt(config.departments, i, { ...d, faculty: +value }) })} />
           <button className="chip" disabled={config.departments.length < 2} onClick={() => amend({ departments: config.departments.filter((_, j) => i !== j) })}>Remove department</button>
@@ -201,11 +236,9 @@ export function CampusBuilder({ activate }: { activate: (id: string) => void }) 
       {step === 4 && <>
         <h3>Cohorts</h3>
         {config.cohorts.map((c, i) => {
-          const patch = (part: Partial<typeof c>) => amend({ cohorts: setAt(config.cohorts, i, { ...c, ...part }),
-            requirements: part.code == null ? config.requirements :
-              config.requirements.map(r => r.cohort === c.code ? { ...r, cohort: part.code! } : r) });
+          const patch = (part: Partial<typeof c>) => amend({ cohorts: setAt(config.cohorts, i, { ...c, ...part }) });
           return <div key={i}>{fields(<>
-            <Field label="Cohort code" value={c.code} change={code => patch({ code })} />
+            {identifierField('Cohort code', 'cohorts', i)}
             <Field label="Department" value={c.department} options={config.departments.map(d => d.code)} change={department => patch({ department })} />
             <Field label="Home building" value={c.home} options={config.buildings.map(b => b.code)} change={home => patch({ home })} />
             <Field label="Academic year" value={c.year} change={v => patch({ year: +v })} />
