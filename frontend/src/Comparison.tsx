@@ -3,6 +3,7 @@ import { strategyLabels, type Metrics, type RecoveryStrategy, type Solution, typ
 import { affectedRecovery, assignmentChanges } from './operations';
 import { resourceChange } from './utilization';
 import { walkingComparison } from './movement';
+import { DecisionIntelligence } from './DecisionIntelligence';
 
 const count = new Intl.NumberFormat('en');
 const percent = new Intl.NumberFormat('en', { maximumFractionDigits: 1 });
@@ -69,6 +70,8 @@ export function Comparison({ current, problem, solution, strategy, busy, onOptim
             : 'The verified timetable has no affected sessions to recover.'}</p>
       </> : <p>{problem ? 'Run optimization to evaluate recovery for this disruption.' : 'Simulate a disruption to compare outcomes.'}</p>}
     </section>
+    {current && solution && <DecisionIntelligence key={solution.solution_id} campus={current.campus_id}
+      scenario={solution.scenario_id} solution={solution.solution_id} />}
     <section className="panel detail table-panel"><h2>Operational impact</h2>
       <div className="table-scroll"><table><thead><tr><th>Metric</th>{snapshots.map(({label}) => <th key={label}>{label}</th>)}</tr></thead>
         <tbody>{measures.map(({ label, key }) => <tr key={key}><th scope="row">{label}</th>{snapshots.map(({key: worldKey, world}) => {

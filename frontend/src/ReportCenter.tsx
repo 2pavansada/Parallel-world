@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Download, FileText, Printer } from 'lucide-react';
-import { api, request, strategyLabels, type Layout, type MovementResponse, type Summary, type Timetable, type World } from './api';
+import { api, request, strategyLabels, type DecisionExplanation, type Layout, type MovementResponse, type Summary, type Timetable, type World } from './api';
 import type { SavedCampus } from './builder';
-import { buildReport, reportTypes, type Filter, type History, type ReportType, type Snapshot } from './reportData';
+import { buildDecisionReport, buildReport, reportTypes, type Filter, type History, type ReportType, type Snapshot } from './reportData';
 import { downloadCsv } from './reportCsv';
 import './reports.css';
 
@@ -124,7 +124,7 @@ function Preview({ type, campus, scenario, solution, worldKey, filter, metadata,
   const [requestNumber, setRequest] = useState(0);
   const [data, setData] = useState<{
     snapshot: Snapshot; world?: World; timetable?: Timetable; movement?: MovementResponse; generatedAt: Date;
-  }>();
+  } | { decision: DecisionExplanation; generatedAt: Date }>();
   const [error, setError] = useState('');
   const [csvTable, setCsvTable] = useState('0');
   useEffect(() => {
@@ -135,6 +135,11 @@ function Preview({ type, campus, scenario, solution, worldKey, filter, metadata,
     if (scenario) query.set('scenario_id', scenario);
     if (solution) query.set('solution_id', solution);
     void (async () => {
+      if (type === 'decisions' && scenario && solution) {
+        const decision = await api.decisions(campus, scenario, solution, signal);
+        if (!signal.aborted) setData({ decision, generatedAt: new Date() });
+        return;
+      }
       const snapshot = await request<Snapshot>(`/campus/${campus}/reports/snapshot?${query}`, undefined, signal);
       const world = (worldKey === 'optimized' ? snapshot.solution?.optimized_world : worldKey === 'problem'
         ? snapshot.problem : snapshot.current) ?? undefined;
@@ -148,15 +153,18 @@ function Preview({ type, campus, scenario, solution, worldKey, filter, metadata,
     })().catch(e => { if (!signal.aborted) setError(errorText(e)); });
     return () => controller.abort();
   }, [requestNumber, campus, scenario, solution, type, worldKey, filter]);
-  const report = data && buildReport(type, { ...data, metadata, layout, summary, filter });
+  const worldData = data && 'snapshot' in data ? data : undefined;
+  const report = data && ('decision' in data ? buildDecisionReport(data.decision)
+    : buildReport(type, { ...data, metadata, layout, summary, filter }));
+  const needsSolution = type === 'decisions' && (!scenario || !solution);
   const exportable = report ? (report.tables.length ? report.tables : report.facts.length
     ? [{ title: 'Summary', headings: ['Measure', 'Value'], rows: report.facts }] : []) : [];
   const selectedTable = exportable[+csvTable];
-  const filename = [summary.name, type, scopedWorld.has(type) ? data?.world?.id : scenario, solution, selectedTable?.title]
+  const filename = [summary.name, type, scopedWorld.has(type) ? worldData?.world?.id : scenario, solution, selectedTable?.title]
     .filter(Boolean).join('-');
   return <>
     <div className="report-actions">
-      <button className="primary" disabled={!!requestNumber && !report && !error} onClick={() => {
+      <button className="primary" disabled={needsSolution || (!!requestNumber && !report && !error)} onClick={() => {
         setData(undefined); setError(''); setCsvTable('0'); setRequest(requestNumber + 1);
       }}>Generate report</button>
       <button className="secondary" disabled={!report} onClick={() => window.print()}><Printer size={16} /> Print / Save as PDF</button>
@@ -166,16 +174,17 @@ function Preview({ type, campus, scenario, solution, worldKey, filter, metadata,
         if (selectedTable) downloadCsv(filename, selectedTable.headings, selectedTable.rows);
       }}><Download size={16} /> Download CSV</button>
     </div>
-    {!data && !error && <p role="status">{requestNumber ? 'Generating report from saved campus data…' : 'Generate a preview for the selected filters.'}</p>}
+    {!data && !error && <p role="status">{needsSolution ? 'Choose a scenario and saved optimization solution.'
+      : requestNumber ? 'Generating report from saved campus data…' : 'Generate a preview for the selected filters.'}</p>}
     {error && <p role="alert" className="notice">{error}</p>}
     {report && data && <article className="report-document panel detail" data-report={type} aria-label="Report preview">
       <header className="report-document-header"><div className="eyebrow">PARALLEL WORLD · SYNORA</div>
         <h2>{reportTypes[type]}</h2>
         <p><strong>{summary.name}</strong> · {metadata.institution ?? 'Institution unspecified'}</p>
         <p>Generated {date(data.generatedAt)}</p>
-        {scenario && <p>Scenario {data.snapshot.scenario?.name} · {scenario}</p>}
+        {scenario && <p>Scenario {'decision' in data ? data.decision.scenario : data.snapshot.scenario?.name} · {scenario}</p>}
         {solution && <p>Solution {solution}</p>}
-        {scopedWorld.has(type) && <p>{worldKey[0].toUpperCase() + worldKey.slice(1)} World · {data.world?.id}</p>}
+        {scopedWorld.has(type) && <p>{worldKey[0].toUpperCase() + worldKey.slice(1)} World · {worldData?.world?.id}</p>}
         {Object.values(filter).some(Boolean) && <p>Filters · {Object.entries(filter).filter(([, value]) => value)
           .map(([key, value]) => `${key} ${layout.buildings.find(b => b.id === value)?.name ??
             layout.rooms.find(r => r.id === value)?.room_code ??

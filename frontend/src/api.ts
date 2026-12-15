@@ -14,6 +14,7 @@ export type Timetable = Schema['TimetableResponse'];
 export type MovementResponse = Schema['MovementResponse'];
 export type MovementTransition = Schema['MovementTransition'];
 export type RecoveryStrategy = Schema['OptimizationStrategy'];
+export type DecisionExplanation = Schema['DecisionExplanation'];
 export const strategyLabels: Record<RecoveryStrategy, string> = {
   minimize_disruption: 'Minimize Disruption',
   minimize_walking: 'Minimize Student Walking Distance',
@@ -47,6 +48,8 @@ export async function request<T>(path: string, body?: object, signal?: AbortSign
 }
 
 export const api = {
+  decisions: (campus: string, scenario: string, solution: string, signal: AbortSignal) =>
+    request<DecisionExplanation>(`/campus/${campus}/reports/decisions/${scenario}/${solution}`, undefined, signal),
   health: (signal: AbortSignal) => request<Schema['HealthResponse']>('/health', undefined, signal),
   generate: () => request<Schema['GenerateCampusResponse']>('/campus/generate', { seed: 2026 }),
   layout: (id: string) => request<Layout>(`/campus/${id}/layout`),

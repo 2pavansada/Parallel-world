@@ -747,4 +747,6 @@ The running backend and the generated [OpenAPI artifact](../shared/api-contract.
 3. Submit `POST /api/jobs/optimize`. Poll `GET /api/jobs/{job_id}` and retrieve the completed result from `GET /api/solutions/{solution_id}`.
 4. Retrieve a selected world through its timetable or movement route. For reporting, list `GET /api/campus/{campus_id}/reports/history` and retrieve `GET /api/campus/{campus_id}/reports/snapshot` with the applicable scenario and solution IDs.
 
+`GET /api/campus/{campus_id}/reports/decisions/{scenario_id}/{solution_id}` derives a decision explanation for one saved run. The response includes event evidence, per-session bookings and checks, locally evaluated room options, comparable outcome measures and saved verification. Mismatched campus, scenario or solution IDs return 404. This read-only route starts no jobs.
+
 A missing job after restart or history eviction does not prove a solver failure. Check saved report history before running the job again. Campus scoping in the API is a data-integrity control for the local workspace.

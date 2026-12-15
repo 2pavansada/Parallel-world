@@ -878,6 +878,30 @@
         "title": "ConflictType",
         "type": "string"
       },
+      "ConstraintEvidence": {
+        "additionalProperties": false,
+        "properties": {
+          "constraint": {
+            "title": "Constraint",
+            "type": "string"
+          },
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "satisfied": {
+            "title": "Satisfied",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "constraint",
+          "satisfied",
+          "detail"
+        ],
+        "title": "ConstraintEvidence",
+        "type": "object"
+      },
       "CoordinateSystem": {
         "additionalProperties": false,
         "properties": {
@@ -913,6 +937,182 @@
           }
         },
         "title": "CoordinateSystem",
+        "type": "object"
+      },
+      "DecisionExplanation": {
+        "additionalProperties": false,
+        "properties": {
+          "campus_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Campus Id",
+            "type": "string"
+          },
+          "campus_name": {
+            "title": "Campus Name",
+            "type": "string"
+          },
+          "decisions": {
+            "items": {
+              "$ref": "#/components/schemas/SessionDecision"
+            },
+            "title": "Decisions",
+            "type": "array"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/ExplainedEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Limitations",
+            "type": "array"
+          },
+          "measures": {
+            "items": {
+              "$ref": "#/components/schemas/DecisionMeasure"
+            },
+            "title": "Measures",
+            "type": "array"
+          },
+          "objective": {
+            "title": "Objective",
+            "type": "string"
+          },
+          "original_solver_status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SolverStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recovery_status": {
+            "$ref": "#/components/schemas/RecoveryStatus"
+          },
+          "runtime_seconds": {
+            "title": "Runtime Seconds",
+            "type": "number"
+          },
+          "scenario": {
+            "title": "Scenario",
+            "type": "string"
+          },
+          "scenario_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Scenario Id",
+            "type": "string"
+          },
+          "solution_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Solution Id",
+            "type": "string"
+          },
+          "solver_status": {
+            "$ref": "#/components/schemas/SolverStatus"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/OptimizationStrategy"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "verification": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VerificationResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "campus_id",
+          "campus_name",
+          "scenario_id",
+          "scenario",
+          "solution_id",
+          "strategy",
+          "solver_status",
+          "original_solver_status",
+          "recovery_status",
+          "runtime_seconds",
+          "verification",
+          "summary",
+          "objective",
+          "events",
+          "limitations",
+          "measures",
+          "decisions"
+        ],
+        "title": "DecisionExplanation",
+        "type": "object"
+      },
+      "DecisionMeasure": {
+        "additionalProperties": false,
+        "properties": {
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change"
+          },
+          "change_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change Percent"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "optimized": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Optimized"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "DecisionMeasure",
         "type": "object"
       },
       "Department": {
@@ -1010,6 +1210,167 @@
           "error"
         ],
         "title": "ErrorResponse",
+        "type": "object"
+      },
+      "ExplainedBooking": {
+        "additionalProperties": false,
+        "properties": {
+          "building": {
+            "title": "Building",
+            "type": "string"
+          },
+          "day": {
+            "$ref": "#/components/schemas/Weekday"
+          },
+          "faculty": {
+            "title": "Faculty",
+            "type": "string"
+          },
+          "floor": {
+            "title": "Floor",
+            "type": "integer"
+          },
+          "periods": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "room": {
+            "title": "Room",
+            "type": "string"
+          }
+        },
+        "required": [
+          "room",
+          "building",
+          "floor",
+          "day",
+          "periods",
+          "faculty"
+        ],
+        "title": "ExplainedBooking",
+        "type": "object"
+      },
+      "ExplainedEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "days": {
+            "items": {
+              "$ref": "#/components/schemas/Weekday"
+            },
+            "title": "Days",
+            "type": "array"
+          },
+          "floor": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor"
+          },
+          "id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "periods": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Periods",
+            "type": "array"
+          },
+          "seat_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seat Limit"
+          },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "target",
+          "days",
+          "periods"
+        ],
+        "title": "ExplainedEvent",
+        "type": "object"
+      },
+      "ExplainedRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "destination": {
+            "title": "Destination",
+            "type": "string"
+          },
+          "destination_slot": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Destination Slot",
+            "type": "string"
+          },
+          "distance_m": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distance M"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "origin_slot": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Origin Slot",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "world": {
+            "enum": [
+              "Current",
+              "Optimized"
+            ],
+            "title": "World",
+            "type": "string"
+          }
+        },
+        "required": [
+          "world",
+          "origin",
+          "destination",
+          "origin_slot",
+          "destination_slot",
+          "distance_m",
+          "status"
+        ],
+        "title": "ExplainedRoute",
         "type": "object"
       },
       "Faculty": {
@@ -2498,6 +2859,58 @@
         "title": "Room",
         "type": "object"
       },
+      "RoomAlternative": {
+        "additionalProperties": false,
+        "properties": {
+          "blockers": {
+            "items": {
+              "$ref": "#/components/schemas/ConstraintEvidence"
+            },
+            "title": "Blockers",
+            "type": "array"
+          },
+          "building": {
+            "title": "Building",
+            "type": "string"
+          },
+          "floor": {
+            "title": "Floor",
+            "type": "integer"
+          },
+          "room": {
+            "title": "Room",
+            "type": "string"
+          },
+          "room_type": {
+            "$ref": "#/components/schemas/RoomType"
+          },
+          "seats": {
+            "title": "Seats",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "selected",
+              "feasible",
+              "ineligible",
+              "unavailable"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "room",
+          "building",
+          "floor",
+          "seats",
+          "room_type",
+          "status",
+          "blockers"
+        ],
+        "title": "RoomAlternative",
+        "type": "object"
+      },
       "RoomClosure": {
         "additionalProperties": false,
         "properties": {
@@ -2837,6 +3250,131 @@
           "slot_id"
         ],
         "title": "ScheduledAssignment",
+        "type": "object"
+      },
+      "SessionDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "alternative_basis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplainedBooking"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "alternatives": {
+            "items": {
+              "$ref": "#/components/schemas/RoomAlternative"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
+          "cohort": {
+            "title": "Cohort",
+            "type": "string"
+          },
+          "constraints": {
+            "items": {
+              "$ref": "#/components/schemas/ConstraintEvidence"
+            },
+            "title": "Constraints",
+            "type": "array"
+          },
+          "department": {
+            "title": "Department",
+            "type": "string"
+          },
+          "optimized": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplainedBooking"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "original": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ExplainedBooking"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "routes": {
+            "items": {
+              "$ref": "#/components/schemas/ExplainedRoute"
+            },
+            "title": "Routes",
+            "type": "array"
+          },
+          "session_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "recovered",
+              "changed",
+              "retained",
+              "unresolved"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "students": {
+            "minimum": 0.0,
+            "title": "Students",
+            "type": "integer"
+          },
+          "subject": {
+            "title": "Subject",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          },
+          "triggers": {
+            "items": {
+              "$ref": "#/components/schemas/Conflict"
+            },
+            "title": "Triggers",
+            "type": "array"
+          }
+        },
+        "required": [
+          "session_id",
+          "subject",
+          "department",
+          "cohort",
+          "students",
+          "status",
+          "original",
+          "optimized",
+          "triggers",
+          "summary",
+          "reasons",
+          "constraints",
+          "alternative_basis",
+          "alternatives",
+          "routes"
+        ],
+        "title": "SessionDecision",
         "type": "object"
       },
       "SimulateScenarioRequest": {
@@ -4707,6 +5245,119 @@
           }
         },
         "summary": "Campus Layout"
+      }
+    },
+    "/api/campus/{campus_id}/reports/decisions/{scenario_id}/{solution_id}": {
+      "get": {
+        "operationId": "decisions_api_campus__campus_id__reports_decisions__scenario_id___solution_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "campus_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Campus Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "scenario_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Scenario Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "solution_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "title": "Solution Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionExplanation"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        },
+        "summary": "Decisions",
+        "tags": [
+          "Reports"
+        ]
       }
     },
     "/api/campus/{campus_id}/reports/history": {

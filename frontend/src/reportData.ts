@@ -1,4 +1,5 @@
-import { strategyLabels, type Layout, type MovementResponse, type Summary, type Timetable, type World } from './api';
+import { strategyLabels, type DecisionExplanation, type Layout, type MovementResponse, type Summary, type Timetable, type World } from './api';
+import { bookingText, decisionFacts, decisionLabel } from './decisionData';
 import type { components } from './contract';
 import { affectedRecovery, assignmentChanges, calendarPlacement } from './operations';
 import { walkingComparison } from './movement';
@@ -16,10 +17,42 @@ export const reportTypes = {
   executive: 'Executive Summary', impact: 'Disruption Impact Report', comparison: 'Three-World Comparison Report',
   timetable: 'Timetable Report', resources: 'Resource Utilization Report', movement: 'Student Movement Report',
   verification: 'Optimization and Verification Report',
+  decisions: 'Optimization Decision Explanation Report',
 };
 export type ReportType = keyof typeof reportTypes;
 export const label = (value?: string | null) => value?.replaceAll('_', ' ') ?? 'Unavailable';
 const table = (title: string, headings: string[], rows: Cell[][]): Table => ({ title, headings, rows });
+
+export function buildDecisionReport(data: DecisionExplanation): Report {
+  return {
+    facts: decisionFacts(data),
+    notes: [data.scenario, data.summary, data.objective, ...data.limitations,
+      'Change is Optimized minus Current. Seat utilization change is in percentage points.'],
+    charts: [],
+    tables: [
+      table('Measures and trade-offs', ['Measure', 'Current', 'Optimized', 'Change', 'Relative change (%)'],
+        data.measures.map(row => [row.label, row.current, row.optimized, row.change, row.change_percent])),
+      table('Disruption events', ['Event ID', 'Event', 'Target', 'Days', 'Periods', 'Floor', 'Seat limit'],
+        data.events.map(e => [e.id, decisionLabel(e.kind), e.target, e.days.join(', '), e.periods.join(', '), e.floor, e.seat_limit])),
+      table('Session decisions', ['Session', 'Subject', 'Department', 'Cohort', 'Students', 'Recovery',
+        'Original assignment', 'Optimized assignment', 'Summary', 'Trigger evidence', 'Reasons and limitations'],
+      data.decisions.map(d => [d.session_id, d.subject, d.department, d.cohort, d.students, d.status,
+        bookingText(d.original), bookingText(d.optimized), d.summary,
+        d.triggers.map(t => `${t.message} ${t.event_ids.join(', ')} · ${t.slot_ids.join(', ')}`).join(' '), d.reasons.join(' ')])),
+      table('Mandatory constraints', ['Session', 'Check', 'Result', 'Evidence'],
+        data.decisions.flatMap(d => d.constraints.map(c => [d.session_id, c.constraint, c.satisfied ? 'Satisfied' : 'Violated', c.detail]))),
+      table('Alternative classrooms', ['Session', 'Fixed time and faculty', 'Classroom', 'Building', 'Floor', 'Seats', 'Status', 'Evidence'],
+        data.decisions.flatMap(d => d.alternatives.map(a => [d.session_id, bookingText(d.alternative_basis),
+          a.room, a.building, a.floor, a.seats, a.status,
+          a.blockers.length ? a.blockers.map(b => b.detail).join(' ') : 'Passes the local mandatory checks.']))),
+      ...(data.decisions.some(d => d.routes.length) ? [table('Graph routes', ['Session', 'World', 'From', 'To', 'Origin slot',
+        'Destination slot', 'Metres', 'Route status'], data.decisions.flatMap(d => d.routes.map(r =>
+        [d.session_id, r.world, r.origin, r.destination, r.origin_slot, r.destination_slot, r.distance_m, decisionLabel(r.status)])))] : []),
+      ...(data.verification?.violations.length ? [table('Independent verification findings', ['Finding', 'Sessions', 'Slots'],
+        data.verification.violations.map(v => [v.message, v.session_ids.join(', '), v.slot_ids.join(', ')]))] : []),
+    ],
+  };
+}
 
 export function buildReport(type: ReportType, data: {
   snapshot: Snapshot; metadata: History; layout: Layout; summary: Summary; world?: World;

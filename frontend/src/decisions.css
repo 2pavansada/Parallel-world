@@ -1,0 +1,14 @@
+.decision-explanation { min-width: 0; }
+.decision-explanation details { margin: 1rem 0; }
+.decision-explanation summary { cursor: pointer; font-weight: 650; }
+.decision-explanation li { margin: .4rem 0; }
+.decision-explanation .table-scroll th { white-space: normal; }
+.decision-explanation .filter-row { margin-top: 1rem; }
+.decision-facts { display: flex; flex-wrap: wrap; gap: .8rem 1.5rem; }
+.decision-facts div { min-width: 0; overflow-wrap: anywhere; }
+.decision-facts dt { font-weight: 650; }
+.decision-facts dd { margin: .25rem 0 0; }
+.decision-status { color: #9edbff; text-transform: capitalize; }
+.decision-status:is([data-status="verified"], [data-status="recovered"], [data-status="feasible"]) { color: #93f4bc; }
+.decision-status:is([data-status="unavailable"], [data-status="ineligible"]) { color: #ff9c9c; }
+.decision-status[data-status="unresolved"] { color: #ffd094; }

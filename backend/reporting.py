@@ -6,10 +6,25 @@ from fastapi import APIRouter, Query, Request
 
 from backend.errors import missing
 from backend.service import with_analytics
+from intelligence.explanations import explain
+from shared.explanations import DecisionExplanation
 from shared.models import Identifier, Scenario
 from shared.reporting import ReportHistory, ReportQuery, ReportRun, ReportScenario, ReportSnapshot
 
 router = APIRouter(prefix="/api/campus/{campus_id}/reports", tags=["Reports"])
+
+
+@router.get("/decisions/{scenario_id}/{solution_id}")
+def decisions(request: Request, campus_id: Identifier, scenario_id: Identifier, solution_id: Identifier) -> DecisionExplanation:
+    repo = request.app.state.service.repository
+    scenario = repo.scenario(scenario_id)
+    if scenario.campus_id != campus_id:
+        raise missing("Scenario")
+    problem = repo.problem(scenario_id)
+    solution = repo.solution(solution_id)
+    if problem is None or solution.scenario_id != scenario_id or solution.problem_world_id != problem.id:
+        raise missing("Solution")
+    return explain(repo.campus(campus_id), repo.current(campus_id), scenario, problem, solution)
 
 
 @router.get("/history")

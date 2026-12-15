@@ -330,7 +330,8 @@ def test_openapi_matches_registered_routes(config):
     from shared.export_schemas import DEFAULT_OUTPUT, schema_text
 
     schema = create_app(config).openapi()
-    assert len(schema["paths"]) == 24
+    assert len(schema["paths"]) == 25
+    assert "/api/campus/{campus_id}/reports/decisions/{scenario_id}/{solution_id}" in schema["paths"]
     assert DEFAULT_OUTPUT.with_name("api-contract.json").read_text(encoding="utf-8") == schema_text(schema)
     response = schema["paths"]["/api/campus/generate"]["post"]["responses"]
     assert response["503"]["content"]["application/json"]["schema"]["$ref"].endswith("/ErrorResponse")

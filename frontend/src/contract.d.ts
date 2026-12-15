@@ -193,6 +193,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/campus/{campus_id}/reports/decisions/{scenario_id}/{solution_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Decisions */
+        get: operations["decisions_api_campus__campus_id__reports_decisions__scenario_id___solution_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/campus/{campus_id}/reports/history": {
         parameters: {
             query?: never;
@@ -713,6 +730,15 @@ export interface components {
          * @enum {string}
          */
         ConflictType: "room_double_booking" | "faculty_double_booking" | "cohort_double_booking" | "resource_unavailable" | "capacity_violation" | "room_type_mismatch" | "faculty_unqualified" | "faculty_daily_load" | "invalid_duration" | "invalid_occupancy" | "invalid_reference" | "missing_assignment" | "duplicate_assignment" | "unscheduled";
+        /** ConstraintEvidence */
+        ConstraintEvidence: {
+            /** Constraint */
+            constraint: string;
+            /** Detail */
+            detail: string;
+            /** Satisfied */
+            satisfied: boolean;
+        };
         /** CoordinateSystem */
         CoordinateSystem: {
             /**
@@ -746,6 +772,51 @@ export interface components {
              */
             units: "meters";
         };
+        /** DecisionExplanation */
+        DecisionExplanation: {
+            /** Campus Id */
+            campus_id: string;
+            /** Campus Name */
+            campus_name: string;
+            /** Decisions */
+            decisions: components["schemas"]["SessionDecision"][];
+            /** Events */
+            events: components["schemas"]["ExplainedEvent"][];
+            /** Limitations */
+            limitations: string[];
+            /** Measures */
+            measures: components["schemas"]["DecisionMeasure"][];
+            /** Objective */
+            objective: string;
+            original_solver_status: components["schemas"]["SolverStatus"] | null;
+            recovery_status: components["schemas"]["RecoveryStatus"];
+            /** Runtime Seconds */
+            runtime_seconds: number;
+            /** Scenario */
+            scenario: string;
+            /** Scenario Id */
+            scenario_id: string;
+            /** Solution Id */
+            solution_id: string;
+            solver_status: components["schemas"]["SolverStatus"];
+            strategy: components["schemas"]["OptimizationStrategy"];
+            /** Summary */
+            summary: string;
+            verification: components["schemas"]["VerificationResult"] | null;
+        };
+        /** DecisionMeasure */
+        DecisionMeasure: {
+            /** Change */
+            change?: number | null;
+            /** Change Percent */
+            change_percent?: number | null;
+            /** Current */
+            current?: number | null;
+            /** Label */
+            label: string;
+            /** Optimized */
+            optimized?: number | null;
+        };
         /** Department */
         Department: {
             /** Code */
@@ -778,6 +849,57 @@ export interface components {
         /** ErrorResponse */
         ErrorResponse: {
             error: components["schemas"]["ErrorDetail"];
+        };
+        /** ExplainedBooking */
+        ExplainedBooking: {
+            /** Building */
+            building: string;
+            day: components["schemas"]["Weekday"];
+            /** Faculty */
+            faculty: string;
+            /** Floor */
+            floor: number;
+            /** Periods */
+            periods: number[];
+            /** Room */
+            room: string;
+        };
+        /** ExplainedEvent */
+        ExplainedEvent: {
+            /** Days */
+            days: components["schemas"]["Weekday"][];
+            /** Floor */
+            floor?: number | null;
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Periods */
+            periods: number[];
+            /** Seat Limit */
+            seat_limit?: number | null;
+            /** Target */
+            target: string;
+        };
+        /** ExplainedRoute */
+        ExplainedRoute: {
+            /** Destination */
+            destination: string;
+            /** Destination Slot */
+            destination_slot: string;
+            /** Distance M */
+            distance_m: number | null;
+            /** Origin */
+            origin: string;
+            /** Origin Slot */
+            origin_slot: string;
+            /** Status */
+            status: string;
+            /**
+             * World
+             * @enum {string}
+             */
+            world: "Current" | "Optimized";
         };
         /** Faculty */
         Faculty: {
@@ -1242,6 +1364,25 @@ export interface components {
             room_code: string;
             room_type: components["schemas"]["RoomType"];
         };
+        /** RoomAlternative */
+        RoomAlternative: {
+            /** Blockers */
+            blockers: components["schemas"]["ConstraintEvidence"][];
+            /** Building */
+            building: string;
+            /** Floor */
+            floor: number;
+            /** Room */
+            room: string;
+            room_type: components["schemas"]["RoomType"];
+            /** Seats */
+            seats: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "selected" | "feasible" | "ineligible" | "unavailable";
+        };
         /** RoomClosure */
         RoomClosure: {
             /** Days */
@@ -1355,6 +1496,39 @@ export interface components {
              * @enum {string}
              */
             status: "scheduled";
+        };
+        /** SessionDecision */
+        SessionDecision: {
+            alternative_basis: components["schemas"]["ExplainedBooking"] | null;
+            /** Alternatives */
+            alternatives: components["schemas"]["RoomAlternative"][];
+            /** Cohort */
+            cohort: string;
+            /** Constraints */
+            constraints: components["schemas"]["ConstraintEvidence"][];
+            /** Department */
+            department: string;
+            optimized: components["schemas"]["ExplainedBooking"] | null;
+            original: components["schemas"]["ExplainedBooking"] | null;
+            /** Reasons */
+            reasons: string[];
+            /** Routes */
+            routes: components["schemas"]["ExplainedRoute"][];
+            /** Session Id */
+            session_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "recovered" | "changed" | "retained" | "unresolved";
+            /** Students */
+            students: number;
+            /** Subject */
+            subject: string;
+            /** Summary */
+            summary: string;
+            /** Triggers */
+            triggers: components["schemas"]["Conflict"][];
         };
         /**
          * SimulateScenarioRequest
@@ -2504,6 +2678,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CampusLayoutResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Service Unavailable */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    decisions_api_campus__campus_id__reports_decisions__scenario_id___solution_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                campus_id: string;
+                scenario_id: string;
+                solution_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionExplanation"];
                 };
             };
             /** @description Bad Request */
